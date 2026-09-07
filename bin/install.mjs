@@ -1,199 +1,252 @@
 #!/usr/bin/env node
+// Link this repository into every installed harness, driven by install-manifest.json.
+//
+// The repository is the only source of truth. Every harness path becomes a
+// symlink into it, so an edit here is live everywhere at once and nothing is
+// copied back. Replaced files are moved into a journaled backup, never deleted.
+//
+//   node bin/install.mjs            plan only (nothing changes)
+//   node bin/install.mjs --apply    apply the plan
+//   node bin/install.mjs --verify   exit non-zero if any link is missing or wrong
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import readline from "node:readline/promises";
-import { stdin as input, stdout as output } from "node:process";
 
 const repoRoot = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const home = os.homedir();
 const args = new Set(process.argv.slice(2));
-const dryRun = args.has("--dry-run");
-const yes = args.has("--yes") || args.has("-y");
-const force = args.has("--force") || args.has("-f");
-const listOnly = args.has("--list");
+const apply = args.has("--apply");
 const verifyOnly = args.has("--verify");
+const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, "install-manifest.json"), "utf8"));
+const stateDir = path.join(home, ".local", "state", "agent-rules");
+const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+const backupDir = path.join(stateDir, `backup-${stamp}`);
 
-const skillNames = fs.readdirSync(path.join(repoRoot, "skills"))
+const skillNames = fs
+	.readdirSync(path.join(repoRoot, "skills"))
 	.filter((name) => fs.existsSync(path.join(repoRoot, "skills", name, "SKILL.md")))
 	.sort();
 
-function usage() {
-	console.log(`OpenCode Agent Rules installer
+/** @type {{kind: string, path: string, target?: string, previous?: string}[]} */
+const plan = [];
+const problems = [];
 
-Usage:
-  opencode-agent-rules                 interactive install
-  opencode-agent-rules --yes           install defaults
-  opencode-agent-rules --dry-run       show what would happen
-  opencode-agent-rules --list          list bundled skills
-  opencode-agent-rules --verify        verify repo structure
-
-Options:
-  --target=global-opencode             ~/.config/opencode (default)
-  --target=project-opencode            ./.opencode in current directory
-  --target=global-claude               ~/.claude compatibility target
-  --target=global-codex                ~/.codex compatibility target
-  --skills=all                         install all bundled skills (default)
-  --skills=name1,name2                 install selected skills
-  --no-agents                          install skills only
-  --force                              overwrite without backups
-`);
-}
-
-function getOption(prefix, fallback = undefined) {
-	const found = process.argv.slice(2).find((arg) => arg.startsWith(prefix));
-	return found ? found.slice(prefix.length) : fallback;
-}
-
-function verifyRepo() {
-	const required = ["AGENTS.md", "README.md", "skills"];
-	for (const rel of required) {
-		if (!fs.existsSync(path.join(repoRoot, rel))) throw new Error(`Missing ${rel}`);
-	}
-	for (const name of skillNames) {
-		const skillPath = path.join(repoRoot, "skills", name, "SKILL.md");
-		const content = fs.readFileSync(skillPath, "utf8");
-		if (!content.includes(`name: ${name}`)) throw new Error(`Skill ${name} has mismatched frontmatter name`);
-		if (!content.includes("description:")) throw new Error(`Skill ${name} is missing a description`);
-	}
-	return true;
-}
-
-function targetInfo(target) {
-	if (target === "project-opencode") {
-		return {
-			label: "project OpenCode",
-			base: path.resolve(process.cwd(), ".opencode"),
-			agents: path.resolve(process.cwd(), "AGENTS.md"),
-			skills: path.resolve(process.cwd(), ".opencode", "skills"),
-		};
-	}
-	if (target === "global-claude") {
-		return {
-			label: "global Claude-compatible",
-			base: path.join(process.env.HOME, ".claude"),
-			agents: path.join(process.env.HOME, ".claude", "CLAUDE.md"),
-			skills: path.join(process.env.HOME, ".claude", "skills"),
-		};
-	}
-	if (target === "global-codex") {
-		return {
-			label: "global Codex-compatible",
-			base: path.join(process.env.HOME, ".codex"),
-			agents: path.join(process.env.HOME, ".codex", "AGENTS.md"),
-			skills: path.join(process.env.HOME, ".codex", "skills"),
-		};
-	}
-	return {
-		label: "global OpenCode",
-		base: path.join(process.env.HOME, ".config", "opencode"),
-		agents: path.join(process.env.HOME, ".config", "opencode", "AGENTS.md"),
-		skills: path.join(process.env.HOME, ".config", "opencode", "skills"),
-	};
-}
-
-function backupIfNeeded(filePath) {
-	if (force || dryRun || !fs.existsSync(filePath)) return;
-	const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-	const backup = `${filePath}.backup-${stamp}`;
-	fs.cpSync(filePath, backup, { recursive: true });
-	console.log(`backup ${filePath} -> ${backup}`);
-}
-
-function copyDir(src, dest) {
-	if (path.resolve(src) === path.resolve(dest)) {
-		console.log(`skip ${dest} (source and destination are the same)`);
-		return;
-	}
-	if (dryRun) {
-		console.log(`[dry-run] copy ${src} -> ${dest}`);
-		return;
-	}
-	backupIfNeeded(dest);
-	fs.rmSync(dest, { recursive: true, force: true });
-	fs.cpSync(src, dest, { recursive: true });
-}
-
-function copyFile(src, dest) {
-	if (path.resolve(src) === path.resolve(dest)) {
-		console.log(`skip ${dest} (source and destination are the same)`);
-		return;
-	}
-	if (dryRun) {
-		console.log(`[dry-run] copy ${src} -> ${dest}`);
-		return;
-	}
-	fs.mkdirSync(path.dirname(dest), { recursive: true });
-	backupIfNeeded(dest);
-	fs.copyFileSync(src, dest);
-}
-
-async function askChoices() {
-	if (yes) {
-		return {
-			target: getOption("--target=", "global-opencode"),
-			installAgents: !args.has("--no-agents"),
-			skills: parseSkills(getOption("--skills=", "all")),
-		};
-	}
-	const rl = readline.createInterface({ input, output });
+function lstatOrNull(p) {
 	try {
-		console.log("OpenCode Agent Rules installer\n");
-		console.log("Targets:");
-		console.log("  1. global OpenCode        ~/.config/opencode");
-		console.log("  2. project OpenCode       ./AGENTS.md + ./.opencode/skills");
-		console.log("  3. global Claude-compatible ~/.claude");
-		console.log("  4. global Codex-compatible  ~/.codex");
-		const targetAnswer = (await rl.question("Target [1]: ")).trim();
-		const target = { 2: "project-opencode", 3: "global-claude", 4: "global-codex" }[targetAnswer] ?? "global-opencode";
-		const installAgents = !/^n/i.test((await rl.question("Install AGENTS.md/CLAUDE.md? [Y/n]: ")).trim());
-		console.log(`\nSkills:\n  ${skillNames.join("\n  ")}`);
-		const skillAnswer = (await rl.question("Skills to install [all]: ")).trim();
-		return { target, installAgents, skills: parseSkills(skillAnswer || "all") };
-	} finally {
-		rl.close();
+		return fs.lstatSync(p);
+	} catch {
+		return null;
 	}
 }
 
-function parseSkills(value) {
-	if (!value || value === "all") return skillNames;
-	const requested = value.split(",").map((item) => item.trim()).filter(Boolean);
-	for (const name of requested) {
-		if (!skillNames.includes(name)) throw new Error(`Unknown skill: ${name}`);
+function realpathOrNull(p) {
+	try {
+		return fs.realpathSync(p);
+	} catch {
+		return null;
 	}
-	return requested;
 }
 
-async function main() {
-	if (args.has("--help") || args.has("-h")) {
-		usage();
-		return;
-	}
-	if (listOnly) {
-		for (const name of skillNames) console.log(name);
-		return;
-	}
-	verifyRepo();
-	if (verifyOnly) {
-		console.log("OK: repo structure valid");
-		return;
-	}
-	const choices = await askChoices();
-	const target = targetInfo(choices.target);
-	console.log(`\nInstalling to ${target.label}: ${target.base}`);
-	if (choices.installAgents) {
-		const src = path.join(repoRoot, "AGENTS.md");
-		copyFile(src, target.agents);
-	}
-	if (!dryRun) fs.mkdirSync(target.skills, { recursive: true });
-	else console.log(`[dry-run] mkdir -p ${target.skills}`);
-	for (const name of choices.skills) {
-		copyDir(path.join(repoRoot, "skills", name), path.join(target.skills, name));
-	}
-	console.log("\nDone.");
-	console.log(`Installed skills: ${choices.skills.join(", ")}`);
-	if (dryRun) console.log("Dry run only. No files were changed.");
+function pointsInsideRepo(p) {
+	const real = realpathOrNull(p);
+	return real !== null && (real === repoRoot || real.startsWith(repoRoot + path.sep));
 }
 
-main().catch((error) => {
-	console.error(`error: ${error.message}`);
-	process.exit(1);
-});
+/** A link this installer or its copy-based predecessor created: it resolves into the repo or ~/.agents/skills. */
+function ownedLink(p) {
+	const st = lstatOrNull(p);
+	if (!st?.isSymbolicLink()) return false;
+	const raw = fs.readlinkSync(p);
+	const resolved = path.resolve(path.dirname(p), raw);
+	const agentsSkills = path.join(home, ".agents", "skills");
+	return (
+		pointsInsideRepo(p) ||
+		resolved === agentsSkills ||
+		resolved.startsWith(agentsSkills + path.sep) ||
+		realpathOrNull(p) === null
+	);
+}
+
+function wantLink(linkPath, target) {
+	const st = lstatOrNull(linkPath);
+	if (st?.isSymbolicLink() && realpathOrNull(linkPath) === realpathOrNull(target)) return;
+	plan.push({ kind: st ? "replace" : "link", path: linkPath, target, previous: st ? describe(linkPath, st) : undefined });
+}
+
+function wantAbsent(p, reason) {
+	const st = lstatOrNull(p);
+	if (!st) return;
+	if (st.isSymbolicLink() && !ownedLink(p)) {
+		problems.push(`${p}: foreign symlink, left in place (${reason})`);
+		return;
+	}
+	plan.push({ kind: "remove", path: p, previous: describe(p, st), reason });
+}
+
+function describe(p, st) {
+	if (st.isSymbolicLink()) return `symlink -> ${fs.readlinkSync(p)}`;
+	if (st.isDirectory()) return "directory";
+	return `file (${st.size} bytes)`;
+}
+
+function harnessInstalled(spec) {
+	if (spec.commands?.some((cmd) => findOnPath(cmd))) return true;
+	if (spec.files?.some((rel) => fs.existsSync(path.join(home, rel)))) return true;
+	if (spec.extensions?.length) {
+		const roots = [path.join(home, ".vscode", "extensions"), path.join(home, ".vscode-server", "extensions")];
+		return roots.some((root) => {
+			if (!fs.existsSync(root)) return false;
+			const names = fs.readdirSync(root);
+			return spec.extensions.some((prefix) => names.some((name) => name.startsWith(prefix)));
+		});
+	}
+	return false;
+}
+
+function findOnPath(cmd) {
+	return (process.env.PATH ?? "")
+		.split(path.delimiter)
+		.some((dir) => dir && fs.existsSync(path.join(dir, cmd)));
+}
+
+function resolveNames(names) {
+	if (names === "all") return skillNames;
+	const missing = names.filter((name) => !skillNames.includes(name));
+	if (missing.length) problems.push(`manifest names skills not in repo: ${missing.join(", ")}`);
+	return names.filter((name) => skillNames.includes(name));
+}
+
+// 1. Canonical skill location every harness reads: ~/.agents/skills/<name> -> repo.
+const agentsSkills = path.join(home, ".agents", "skills");
+for (const name of skillNames) wantLink(path.join(agentsSkills, name), path.join(repoRoot, "skills", name));
+for (const retired of manifest.retiredSkills) wantAbsent(path.join(agentsSkills, retired), "retired skill");
+
+// 2. Per-harness global instructions and skill roots, only for installed harnesses.
+const installed = {};
+for (const [id, spec] of Object.entries(manifest.harnesses)) {
+	installed[id] = harnessInstalled(spec);
+	if (!installed[id]) continue;
+	if (spec.global) wantLink(path.join(home, spec.global), path.join(repoRoot, spec.source));
+	for (const root of spec.skillRoots ?? []) {
+		const wanted = new Set(resolveNames(root.names));
+		const rootPath = path.join(home, root.path);
+		for (const name of wanted) wantLink(path.join(rootPath, name), path.join(repoRoot, "skills", name));
+		if (fs.existsSync(rootPath)) {
+			for (const entry of fs.readdirSync(rootPath)) {
+				if (!wanted.has(entry)) wantAbsent(path.join(rootPath, entry), `${id} does not select ${entry}`);
+			}
+		}
+	}
+}
+
+// 3. Roots that only ever held installer links: harness reads ~/.agents/skills natively, or is not installed.
+const keepRoots = new Set(
+	Object.entries(manifest.harnesses)
+		.filter(([id]) => installed[id])
+		.flatMap(([, spec]) => (spec.skillRoots ?? []).map((root) => root.path)),
+);
+for (const rel of [...manifest.legacySkillRoots, ...manifest.redundantSkillRoots]) {
+	if (keepRoots.has(rel)) continue;
+	const rootPath = path.join(home, rel);
+	if (!fs.existsSync(rootPath)) continue;
+	for (const entry of fs.readdirSync(rootPath)) wantAbsent(path.join(rootPath, entry), `${rel} is not read by an installed harness`);
+	plan.push({ kind: "prune-empty", path: rootPath });
+}
+
+// 4. Host-specific configuration that only the host's own config format can express.
+const hostPlanPath = path.join(repoRoot, "host-overrides", "install-plan.json");
+const hostPlan = fs.existsSync(hostPlanPath) ? JSON.parse(fs.readFileSync(hostPlanPath, "utf8")) : { hosts: [] };
+for (const host of hostPlan.hosts) {
+	if (host.id !== "codex" || !installed.codex) continue;
+	plan.push({ kind: "codex-config", path: host.configFile, ops: host.ops });
+}
+
+function report() {
+	const counts = plan.reduce((acc, step) => ((acc[step.kind] = (acc[step.kind] ?? 0) + 1), acc), {});
+	console.log(`repo: ${repoRoot}`);
+	console.log(`skills: ${skillNames.length}`);
+	console.log(`installed harnesses: ${Object.entries(installed).filter(([, ok]) => ok).map(([id]) => id).join(", ") || "none"}`);
+	console.log(`plan: ${JSON.stringify(counts)}`);
+	for (const step of plan) {
+		const detail = step.target ? ` -> ${step.target}` : step.reason ? ` (${step.reason})` : "";
+		console.log(`  ${step.kind.padEnd(12)} ${step.path}${detail}${step.previous ? ` [was ${step.previous}]` : ""}`);
+	}
+	for (const problem of problems) console.log(`  WARN ${problem}`);
+}
+
+function backup(p) {
+	const dest = path.join(backupDir, path.relative(home, p));
+	fs.mkdirSync(path.dirname(dest), { recursive: true });
+	fs.renameSync(p, dest);
+	return dest;
+}
+
+function applyCodexConfig(step) {
+	const original = fs.readFileSync(step.path, "utf8");
+	let text = original;
+	for (const op of step.ops) {
+		if (op.kind === "no-op" || op.kind === "keep") continue;
+		const selector = op.removeSelector?.path;
+		if (!selector) continue;
+		const block = new RegExp(`\\[\\[skills\\.config\\]\\]\\npath = "${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"\\nenabled = (true|false)\\n`);
+		if (!block.test(text)) {
+			problems.push(`${step.path}: expected entry for ${selector} not found; skipped`);
+			continue;
+		}
+		const replacement =
+			op.kind === "replace-entry"
+				? `[[skills.config]]\nname = "${op.addEntry.name}"\nenabled = ${op.addEntry.enabled}\n`
+				: "";
+		text = text.replace(block, replacement);
+	}
+	if (text === original) return;
+	const journal = backup(step.path);
+	fs.writeFileSync(step.path, text.replace(/\n{3,}/g, "\n\n"));
+	console.log(`  rewrote ${step.path} (previous at ${journal})`);
+}
+
+function applyPlan() {
+	fs.mkdirSync(backupDir, { recursive: true });
+	const journal = [];
+	for (const step of plan) {
+		if (step.kind === "codex-config") {
+			applyCodexConfig(step);
+			continue;
+		}
+		if (step.kind === "prune-empty") {
+			try {
+				if (fs.readdirSync(step.path).length === 0) fs.rmdirSync(step.path);
+				const parent = path.dirname(step.path);
+				if (parent !== home && fs.readdirSync(parent).length === 0) fs.rmdirSync(parent);
+			} catch {
+				// A non-empty root stays; it holds something this installer does not own.
+			}
+			continue;
+		}
+		if (step.kind === "remove" || step.kind === "replace") {
+			const st = lstatOrNull(step.path);
+			if (st?.isSymbolicLink()) fs.unlinkSync(step.path);
+			else if (st) journal.push({ path: step.path, backup: backup(step.path) });
+		}
+		if (step.kind === "link" || step.kind === "replace") {
+			fs.mkdirSync(path.dirname(step.path), { recursive: true });
+			fs.symlinkSync(step.target, step.path);
+		}
+	}
+	fs.writeFileSync(path.join(backupDir, "journal.json"), JSON.stringify({ repoRoot, plan, journal }, null, 2));
+	console.log(`applied; replaced files moved under ${backupDir}`);
+}
+
+report();
+if (verifyOnly) {
+	const pending = plan.filter((step) => step.kind !== "prune-empty" && step.kind !== "codex-config");
+	if (pending.length || problems.length) {
+		console.log(`verify: ${pending.length} pending step(s), ${problems.length} warning(s)`);
+		process.exit(1);
+	}
+	console.log("verify: OK");
+} else if (apply) {
+	applyPlan();
+} else {
+	console.log("plan only; re-run with --apply to change anything");
+}

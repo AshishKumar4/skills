@@ -1,82 +1,30 @@
-# My agents and skills library
+# Agent rules and skills
 
-I asked opencode to go through all my previous opencode session transcripts, and extract all my prompts, and then condense their essence into reusable skills and agents.md files.
-Lets see where this goes
+This repository is the single source of truth for the global agent instructions and the skill library on this machine. Every harness reads it through symlinks, so an edit here is live everywhere at once.
 
-## Contents
+## Layout
 
-- `AGENTS.md` - global OpenCode rules
-- `skills/root-cause-debug` - evidence-first debugging and regressions
-- `skills/code-quality-audit` - DRY, type safety, architecture, comments, and bloat
-- `skills/planning-review` - no-code planning, risky plans, and design tradeoffs
-- `skills/review-fix-loop` - PR/MR review comments, CI failures, and review-fix loops
-- `skills/frontend-polish` - UI/UX, screenshots, document viewers, and product polish
-- `skills/prompt-evaluation` - system prompts, tool gating, evals, and agent behavior
-- `skills/test-driven-development` - red-green-refactor and behavior tests
-- `skills/no-ai-slop` - edit prose to remove AI-slop patterns while preserving voice, or detect them (vendored from [petergyang/no-ai-slop](https://github.com/petergyang/no-ai-slop) @ `61c21c3`, MIT)
-- `docs/prompt-memory-webapp` - interactive prompt analysis webapp and raw data
+- `AGENTS.md` — canonical global instructions, loaded by omp, pi, Codex, and OpenCode.
+- `harnesses/claude/CLAUDE.md` — Claude Code profile: imports `AGENTS.md` and adds the rules that apply only there.
+- `harnesses/codex-opencode/AGENTS.md` — symlink to `AGENTS.md`; Codex and OpenCode have no include mechanism.
+- `skills/<name>/` — one directory per skill, `SKILL.md` plus references. Frontmatter `name` must equal the directory name.
+- `install-manifest.json` — which harness reads which global file and which skills.
+- `host-overrides/` — configuration for vendor-owned skills whose text cannot be edited locally (Codex plugin caches, system skills).
+- `archive/` — superseded source material kept for reference; never installed.
 
 ## Install
 
-`AGENTS.md` and the bundled skills in this repository are the source of truth. After changing them, install the updated rules globally:
-
-Interactive install:
-
 ```bash
-./install.sh
+node bin/install.mjs            # print the plan, change nothing
+node bin/install.mjs --apply    # link every installed harness to this repo
+node bin/install.mjs --verify   # exit non-zero if any link is missing or wrong
 ```
 
-Default global OpenCode install:
+`--apply` replaces each harness path with a symlink into this repository. Files it replaces are moved to `~/.local/state/agent-rules/backup-<timestamp>/` with a `journal.json`; nothing is deleted. Harnesses are detected from `PATH`, editor extensions, and desktop launchers, so a harness that is not installed gets no links and its stale links are removed.
 
-```bash
-node ./bin/install.mjs --yes
-```
+## Working on the library
 
-Dry run:
-
-```bash
-node ./bin/install.mjs --dry-run
-```
-
-## Options
-
-```bash
-node ./bin/install.mjs --list
-node ./bin/install.mjs --verify
-node ./bin/install.mjs --target=project-opencode
-node ./bin/install.mjs --target=global-claude
-node ./bin/install.mjs --target=global-codex
-node ./bin/install.mjs --skills=root-cause-debug,code-quality-audit
-node ./bin/install.mjs --no-agents
-```
-
-Targets:
-
-- `global-opencode` - `~/.config/opencode`
-- `project-opencode` - current repo `AGENTS.md` and `.opencode/skills`
-- `global-claude` - `~/.claude`
-- `global-codex` - `~/.codex`
-
-Existing files are backed up with a timestamped `.backup-*` suffix unless `--force` is used.
-
-## Verify
-
-```bash
-./verify.sh
-```
-
-## Prompt Analysis Webapp
-
-Preview the prompt-memory analysis locally:
-
-```bash
-python3 -m http.server 8770 --bind 127.0.0.1 --directory docs/prompt-memory-webapp
-```
-
-Then open:
-
-```text
-http://127.0.0.1:8770/
-```
-
-The webapp shell is committed, but `data.json` is intentionally local-only because it can contain raw prompt/transcript data. Generate or copy `docs/prompt-memory-webapp/data.json` locally before previewing.
+- Edit here, then run `--verify`. There is no reverse sync: the installed paths are links, not copies.
+- Add a skill as `skills/<name>/SKILL.md` with a `name` and a short `description` that states the task and when to use it. Keep reference material in sibling files behind pointers.
+- Retire a skill by deleting its directory and adding the name to `retiredSkills` in the manifest so the next `--apply` removes its links.
+- Run `python3 check-library.py .` before committing: it checks frontmatter, links, and references to retired skills.

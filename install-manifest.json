@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "harnesses": {
+    "omp": { "commands": ["omp"], "global": ".omp/agent/AGENTS.md", "source": "AGENTS.md", "skillRoots": [] },
+    "pi": { "commands": ["pi"], "global": ".pi/agent/AGENTS.md", "source": "AGENTS.md", "skillRoots": [{ "path": ".pi/agent/skills", "names": "all" }] },
+    "codex": { "commands": ["codex"], "global": ".codex/AGENTS.md", "source": "harnesses/codex-opencode/AGENTS.md", "skillRoots": [] },
+    "claude": { "commands": ["claude"], "global": ".claude/CLAUDE.md", "source": "harnesses/claude/CLAUDE.md", "skillRoots": [{ "path": ".claude/skills", "names": "all" }] },
+    "opencode": { "commands": ["opencode"], "global": ".config/opencode/AGENTS.md", "source": "harnesses/codex-opencode/AGENTS.md", "skillRoots": [] },
+    "cursor": { "commands": ["cursor", "cursor-agent"], "files": ["Applications/cursor.AppImage"], "skillRoots": [{ "path": ".cursor/skills", "names": ["agents-sdk", "cloudflare", "cloudflare-email-service", "durable-objects", "sandbox-sdk", "web-perf", "workers-best-practices", "wrangler"] }] },
+    "continue": { "extensions": ["continue.continue-"], "skillRoots": [{ "path": ".continue/skills", "names": ["agents-sdk", "cloudflare", "cloudflare-email-service", "durable-objects", "no-ai-slop", "sandbox-sdk", "web-perf", "workers-best-practices", "wrangler"] }] }
+  },
+  "redundantSkillRoots": [".codex/skills", ".opencode/skills", ".config/opencode/skills", ".pi/skills"],
+  "retiredSkills": ["grill-me", "grill-with-docs", "wait-what", "implement", "claude-handoff", "humanizer", "stop-slop", "test-driven-development"],
+  "legacySkillRoots": [
+    ".astrbot/data/skills", ".augment/skills", ".autohand/skills", ".bob/skills", ".claude/skills", ".codeartsdoer/skills", ".codebuddy/skills", ".codex/skills", ".commandcode/skills", ".config/crush/skills", ".config/devin/skills", ".config/goose/skills", ".config/kimchi/harness/skills", ".config/opencode/skills", ".continue/skills", ".cursor/skills", ".factory/skills", ".forge/skills", ".iflow/skills", ".inferencesh/skills", ".jazz/skills", ".junie/skills", ".kilocode/skills", ".mcpjam/skills", ".mux/skills", ".neovate/skills", ".ona/skills", ".opencode/skills", ".openhands/skills", ".pi/agent/skills", ".pi/skills", ".pochi/skills", ".posit/assistant/skills", ".rovodev/skills", ".snowflake/cortex/skills", ".tinycloud/skills", ".vibe/skills", ".zcode/skills", ".zencoder/skills"
+  ]
+}
