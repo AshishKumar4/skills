@@ -85,11 +85,11 @@ context file; this file stays general. Every line here is always loaded, so it s
 ## Writing
 
 - Plain and concise, within one or two pages unless I ask for more detail. Keep my voice and vocabulary when you write on my behalf.
-- Run `no-ai-slop` on the text before it lands, not as a final polish. Its banned words, its cut patterns, and its em-dash rule are the standard.
+- The `no-ai-slop` standard applies to everything I publish: its banned words, its cut patterns, and its em-dash rule. Load the skill when drafting or editing a prose deliverable such as a doc, README, PR description, or changelog entry; a chat reply or a one-line commit subject follows the standard without loading it.
 - Write ASD-STE100 Simplified Technical English: one idea per sentence, active voice, present tense, the same word for the same thing every time, at most 20 words in a description and 25 in a procedure step, no noun cluster over three words, and the condition before the instruction.
 - Follow Zinsser in his order, because the order is the priority: simplicity, brevity, clarity, humanity.
 - Where Simplified Technical English and a naturally clearer sentence pull apart, the reader wins. Keep one idea, one word per meaning, active voice, and short sentences.
-- This covers chat, docs, comments, commits, PR descriptions, reviews, changelog entries, and user-facing strings.
+- This standard covers chat, docs, comments, commits, PR descriptions, reviews, changelog entries, and user-facing strings.
 - READMEs and user-facing prose use my humble, honest, modern first person.
 - Any doc that lands in a repo carries a visible disclaimer at the top: an AI assistant edits and maintains it, and it is presented as-is.
 
