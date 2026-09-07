@@ -1,12 +1,6 @@
 ---
 name: cloudflare
-description: Comprehensive Cloudflare platform skill covering Workers, Pages, storage (KV, D1, R2), AI (Workers AI, Vectorize, Agents SDK), feature flags (Flagship), networking (Tunnel, Spectrum), security (WAF, DDoS), and infrastructure-as-code (Terraform, Pulumi). Use for any Cloudflare development task. Biases towards retrieval from Cloudflare docs over pre-trained knowledge.
-references:
-  - workers
-  - pages
-  - d1
-  - durable-objects
-  - workers-ai
+description: Cloudflare platform router - Workers, Pages, storage (KV, D1, R2), AI (Workers AI, Vectorize, AI Gateway), feature flags, networking, security, and infrastructure-as-code. Use for any Cloudflare development task to find the right product and its reference.
 ---
 
 # Cloudflare Platform Skill
@@ -21,8 +15,8 @@ Fetch the **latest** information before citing specific numbers, API signatures,
 
 | Source | How to retrieve | Use for |
 |--------|----------------|---------|
-| Cloudflare docs | `cloudflare-docs` search tool or `https://developers.cloudflare.com/` | Limits, pricing, API reference, compatibility dates/flags |
-| Workers types | `npm pack @cloudflare/workers-types` or check `node_modules` | Type signatures, binding shapes, handler types |
+| Cloudflare docs | Cloudflare docs search tool if you have one, else `https://developers.cloudflare.com/` | Limits, pricing, API reference, compatibility dates/flags |
+| Workers types | `node_modules/@cloudflare/workers-types/index.d.ts`, or `npm pack @cloudflare/workers-types` when it is absent | Type signatures, binding shapes, handler types |
 | Wrangler config schema | `node_modules/wrangler/config-schema.json` | Config fields, binding shapes, allowed values |
 | Product changelogs | `https://developers.cloudflare.com/changelog/` | Recent changes to limits, features, deprecations |
 
@@ -137,109 +131,29 @@ Need IaC? → pulumi/ (Pulumi), terraform/ (Terraform), or api/ (REST API)
 
 ## Product Index
 
-### Feature Flags
-| Product | Reference |
-|---------|-----------|
-| Flagship | `references/flagship/` |
+Every product lives at `references/<slug>/`, holding `README.md`, `api.md`, `configuration.md`, `patterns.md` and `gotchas.md` (a few carry extras such as `testing.md` or `troubleshooting.md`).
 
-### Compute & Runtime
-| Product | Reference |
-|---------|-----------|
-| Workers | `references/workers/` |
-| Pages | `references/pages/` |
-| Pages Functions | `references/pages-functions/` |
-| Durable Objects | `references/durable-objects/` |
-| Workflows | `references/workflows/` |
-| Containers | `references/containers/` |
-| Workers for Platforms | `references/workers-for-platforms/` |
-| Cron Triggers | `references/cron-triggers/` |
-| Tail Workers | `references/tail-workers/` |
-| Snippets | `references/snippets/` |
-| Smart Placement | `references/smart-placement/` |
+- **Compute & runtime** — workers, pages, pages-functions, durable-objects, workflows, containers, workers-for-platforms, cron-triggers, tail-workers, snippets, smart-placement
+- **Storage & data** — kv, d1, r2, artifacts, queues, hyperdrive, do-storage, secrets-store, pipelines, r2-data-catalog, r2-sql
+- **AI & machine learning** — workers-ai, vectorize, agents-sdk, ai-gateway, ai-search
+- **Networking & connectivity** — tunnel, spectrum, turn, network-interconnect, argo-smart-routing, workers-vpc
+- **Security** — waf, ddos, bot-management, api-shield, turnstile
+- **Media & content** — images, stream, browser-rendering, zaraz
+- **Real-time communication** — realtimekit, realtime-sfu
+- **Developer tools** — wrangler, miniflare, c3, observability, graphql-api, analytics-engine, web-analytics, sandbox, workerd, workers-playground
+- **Infrastructure as code** — pulumi, terraform, api
+- **Other services** — flagship, email-routing, email-workers, static-assets, bindings, cache-reserve
 
-### Storage & Data
-| Product | Reference |
-|---------|-----------|
-| KV | `references/kv/` |
-| D1 | `references/d1/` |
-| R2 | `references/r2/` |
-| Artifacts | `references/artifacts/` |
-| Queues | `references/queues/` |
-| Hyperdrive | `references/hyperdrive/` |
-| DO Storage | `references/do-storage/` |
-| Secrets Store | `references/secrets-store/` |
-| Pipelines | `references/pipelines/` |
-| R2 Data Catalog | `references/r2-data-catalog/` |
-| R2 SQL | `references/r2-sql/` |
+### Products with a standalone skill
 
-### AI & Machine Learning
-| Product | Reference |
-|---------|-----------|
-| Workers AI | `references/workers-ai/` |
-| Vectorize | `references/vectorize/` |
-| Agents SDK | `references/agents-sdk/` |
-| AI Gateway | `references/ai-gateway/` |
-| AI Search | `references/ai-search/` |
+Five of these also have their own skill, which is the entrypoint to prefer — it is scoped to that product and carries its own references:
 
-### Networking & Connectivity
-| Product | Reference |
-|---------|-----------|
-| Tunnel | `references/tunnel/` |
-| Spectrum | `references/spectrum/` |
-| TURN | `references/turn/` |
-| Network Interconnect | `references/network-interconnect/` |
-| Argo Smart Routing | `references/argo-smart-routing/` |
-| Workers VPC | `references/workers-vpc/` |
+| Product | Load this skill instead | Reference tree here |
+|---------|------------------------|---------------------|
+| Agents SDK | `agents-sdk` | `references/agents-sdk/` |
+| Durable Objects | `durable-objects` | `references/durable-objects/`, `references/do-storage/` |
+| Sandbox | `sandbox-sdk` | `references/sandbox/` |
+| Wrangler CLI | `wrangler` | `references/wrangler/` |
+| Email sending & routing | `cloudflare-email-service` | `references/email-routing/`, `references/email-workers/` |
 
-### Security
-| Product | Reference |
-|---------|-----------|
-| WAF | `references/waf/` |
-| DDoS Protection | `references/ddos/` |
-| Bot Management | `references/bot-management/` |
-| API Shield | `references/api-shield/` |
-| Turnstile | `references/turnstile/` |
-
-### Media & Content
-| Product | Reference |
-|---------|-----------|
-| Images | `references/images/` |
-| Stream | `references/stream/` |
-| Browser Rendering | `references/browser-rendering/` |
-| Zaraz | `references/zaraz/` |
-
-### Real-Time Communication
-| Product | Reference |
-|---------|-----------|
-| RealtimeKit | `references/realtimekit/` |
-| Realtime SFU | `references/realtime-sfu/` |
-
-### Developer Tools
-| Product | Reference |
-|---------|-----------|
-| Wrangler | `references/wrangler/` |
-| Miniflare | `references/miniflare/` |
-| C3 | `references/c3/` |
-| Observability | `references/observability/` |
-| GraphQL Analytics API | `references/graphql-api/` |
-| Analytics Engine | `references/analytics-engine/` |
-| Web Analytics | `references/web-analytics/` |
-| Sandbox | `references/sandbox/` |
-| Workerd | `references/workerd/` |
-| Workers Playground | `references/workers-playground/` |
-
-### Infrastructure as Code
-| Product | Reference |
-|---------|-----------|
-| Pulumi | `references/pulumi/` |
-| Terraform | `references/terraform/` |
-| API | `references/api/` |
-
-### Other Services
-| Product | Reference |
-|---------|-----------|
-| Email Routing | `references/email-routing/` |
-| Email Workers | `references/email-workers/` |
-| Static Assets | `references/static-assets/` |
-| Bindings | `references/bindings/` |
-| Cache Reserve | `references/cache-reserve/` |
+The trees above stay as the deeper platform notes for those products. Two documents on one product can disagree; when they do, the retrieval rule at the top of this file applies — trust the docs.

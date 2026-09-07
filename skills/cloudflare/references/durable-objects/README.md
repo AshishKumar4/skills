@@ -182,4 +182,4 @@ npx wrangler deploy           # Deploy + auto-apply migrations
 
 - **[DO Storage](../do-storage/README.md)** - SQLite, KV, transactions (detailed storage guide)
 - **[Workers](../workers/README.md)** - Core Workers runtime features
-- **[WebSockets](../websockets/README.md)** - WebSocket APIs and patterns
+- **WebSockets** - no separate reference; the API is in [api.md](./api.md), the patterns in [patterns.md](./patterns.md), and hibernation caveats in [gotchas.md](./gotchas.md)

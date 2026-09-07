@@ -1,6 +1,6 @@
 ---
 name: sandbox-sdk
-description: Build sandboxed applications for secure code execution. Load when building AI code execution, code interpreters, CI/CD systems, interactive dev environments, or executing untrusted code. Covers Sandbox SDK lifecycle, commands, files, code interpreter, and preview URLs. Biases towards retrieval from Cloudflare docs over pre-trained knowledge.
+description: Build sandboxed applications for secure code execution. Load when running untrusted or LLM-generated code, building code interpreters, CI/CD systems, or interactive dev environments on Cloudflare Workers.
 ---
 
 # Cloudflare Sandbox SDK
@@ -55,6 +55,8 @@ export { Sandbox } from '@cloudflare/sandbox';  // Required export
 
 ## Quick Reference
 
+Task-to-method index; `references/api-quick-ref.md` has the full signatures, options and return types.
+
 | Task | Method |
 |------|--------|
 | Get sandbox | `getSandbox(env.Sandbox, 'user-123')` |
@@ -93,15 +95,6 @@ const result = await sandbox.runCode('sum(data)', { context: ctx });
 
 State persists within context. Create explicit contexts for production.
 
-### File Operations
-
-```typescript
-await sandbox.mkdir('/workspace/project', { recursive: true });
-await sandbox.writeFile('/workspace/project/main.py', code);
-const file = await sandbox.readFile('/workspace/project/main.py');
-const files = await sandbox.listFiles('/workspace/project');
-```
-
 ## When to Use What
 
 | Need | Use | Why |
@@ -113,12 +106,12 @@ const files = await sandbox.listFiles('/workspace/project');
 
 ## Extending the Dockerfile
 
-Base image (`docker.io/cloudflare/sandbox:0.7.0`) includes Python 3.11, Node.js 20, and common tools.
+Base image `docker.io/cloudflare/sandbox` ships Python 3.11, Node.js 20 and common tools. Pin the tag to the `@cloudflare/sandbox` version in the project (`npm ls @cloudflare/sandbox`) and verify the interpreter versions for that tag.
 
 Add dependencies by extending the Dockerfile:
 
 ```dockerfile
-FROM docker.io/cloudflare/sandbox:0.7.0
+FROM docker.io/cloudflare/sandbox:<installed-sdk-version>
 
 # Python packages
 RUN pip install requests beautifulsoup4
