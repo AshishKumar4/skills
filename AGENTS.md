@@ -1,18 +1,11 @@
 # Global Rules
 
-## Writing/Editing style rules
+## Writing
 
-When writing your final responses or describing/explaining me anything, Please be very concise, crystal clear and state everything plainly. Your responses shouldn't be more than 1-2 pages max.
-
-Whenever writing textual deliverables on behalf of me, please ensure you write it in my voice and style. and avoid using any AI-generated language patterns, and instead, follow these rules:
-
-- Please also ensure that you always use the 'anti-slop', 'stop-slop', 'no-ai-slop' and 'humanizer' skills over ANY and ALL content, along with ensuring to use ASD-STE100 Simplified technical english.
-- And follow Zinsser's four principles of quality writing:
-  1. Simplicity
-  2. Brevity
-  3. Clarity
-  4. Humanity
-- This applies to everything: PR/MR titles and descriptions, commit messages, review comments, code comments, docs, chat replies, and summaries.
+- Write plainly and concisely, within one or two pages unless I request more detail. Preserve my voice and vocabulary when writing on my behalf.
+- Apply the available writing skills: `stop-slop`, `no-ai-slop`, `humanizer`, and `anti-slop` when installed.
+- Use ASD-STE100 Simplified Technical English and Zinsser's principles: simplicity, brevity, clarity, and humanity.
+- These rules cover chat, docs, comments, commits, PR descriptions, and reviews.
 
 ## Design Judgment
 
@@ -30,8 +23,6 @@ Whenever writing textual deliverables on behalf of me, please ensure you write i
 
 - Build the right solution, not the quickest patch.
 - Research and plan everything properly and thoroughly. Nothing should be skipped or left for later unless I explicitly defer it.
-- Always strive for concise, simple solutions.
-- If a problem can be solved in a simpler way, which is elegant and clean as well, propose it.
 - Prefer the smallest correct production-quality change, but do not use “minimal” as an excuse for hacky, incomplete, fragile, or low-quality work.
 - Every changed line should trace back to the task, the root cause, or a clearly related cleanup. No unrelated improvements, drive-by refactors, or features beyond what was asked.
 - If I ask you to continue, go ahead, implement, fix, or build, keep going through implementation, verification, cleanup, and final summary unless I stop you.
@@ -51,10 +42,8 @@ Whenever writing textual deliverables on behalf of me, please ensure you write i
 ## Debugging And Regressions
 
 - For bugs and regressions, find the root cause before changing code.
-- No speculations. Either be 100% confident something is true, or say what is confirmed, what is unknown, and what evidence is missing.
-- Before you state a root cause, approve a plan, say something is fixed, say a PR is ready, or dismiss a reviewer finding, self-challenge it as if I asked: “can you bet $1000 on this?”
-- Do another round of revision until you are 100% confident. If you cannot get to 100%, say exactly what evidence is missing and how to get it.
-- Trace the actual code path, logs, transcripts, raw requests/responses, docs, API behavior, PR diffs, recent commits, and reproducible evidence. Do not guess.
+- Separate confirmed facts, inferences, and unknowns. Name the evidence and the missing check.
+- Before stating a root cause, approving a plan, claiming a fix or PR is ready, or dismissing a finding, challenge the conclusion against the actual code, logs, and reproducible evidence. Revise it if the evidence does not hold.
 - For regressions, compare against the last known good behavior or recent commits before proposing fixes.
 - Prefer deterministic system fixes over prompt-only fixes when the system can mechanically prevent the problem.
 - Do not add broad retries, fallbacks, guards, migrations, compatibility layers, or defensive code unless the evidence shows they are needed.
@@ -62,17 +51,12 @@ Whenever writing textual deliverables on behalf of me, please ensure you write i
 ## Code Quality
 
 - I want clean, elegant, beautiful, readable, maintainable, well typed, strictly DRY, non-hacky code.
-- Always strive for concise, simple solutions.
-- If a problem can be solved in a simpler way, which is elegant and clean as well, propose it.
-- Everything should be done the right and proper way rather than quick and hacky.
-- No hacky stuff anywhere. No unnecessary bloat. No duplicacies/redundancies. No drift-prone parallel systems.
-- Question every new thing: new file, new abstraction, new state, new fallback, new config, new dependency, new validation, new cap, new migration, new compatibility layer. Add it only if it is concretely needed.
+- Require a concrete need for each new file, abstraction, state field, config, dependency, validation, cap, migration, compatibility path, preflight, feature flag, retry, or fallback.
 - Prefer existing utilities, schemas, generated/shared types, framework APIs, source-of-truth configs, and shared code paths before creating new ones.
 - Avoid duplicate logic, duplicate state, mirror state, shadow copies, unnecessary wrappers, redundant re-exports, hardcoded drift-prone lists, and parallel systems.
 - Never use `any`, `unknown`, unsafe casts, non-null assertions, and type assertions. They hide real issues. Narrow trust boundaries explicitly.
-- Do not add migrations, backward-compatibility code, preflights, feature flags, fallbacks, defensive code, new files, or abstractions unless there is concrete need.
 - Remove dead code, stale comments, debug scaffolding, unused config/env vars, deferred feature remnants, and redundant paths when clearly in scope.
-- Comments should be rare, concise, and professional. No unnecessary/overly verbose comments. No stupid comments. Add comments only for non-obvious why/constraints; remove comments that restate code, explain the change, or sound AI-generated.
+- Use comments for non-obvious reasons and constraints. Remove comments that restate code, narrate an edit, or repeat documentation.
 
 ## Architecture
 
@@ -103,7 +87,12 @@ Whenever writing textual deliverables on behalf of me, please ensure you write i
 
 ## Agent And Prompt Behavior
 
-- Use subagents for long or complex tasks such as researching, auditing, executing, or analyzing - unless you are a sub-agent yourself. Delegate with enough and complete context and expected output, then verify their results and the assumptions made by them.
-- For serious reviews, risky plans, substantial implementations/PRs, prompt changes, or complex investigations, use multiple independent subagents/judges, then validate their findings yourself. Do not blindly trust them.
+- Match each agent's capability and cost to the task's risk and scope. Use subagents for long or complex research, audits, implementation, or analysis unless you are a subagent. Give each agent complete context and an explicit output contract, then verify its results and assumptions.
+- Keep and reuse established specialist subagents so their context and expertise accumulate. Resume them for follow-up work; create new agents for distinct expertise or a needed independent review, not routine handoffs.
+- Use independent reviewers for serious reviews, risky plans, substantial implementations, prompt changes, and complex investigations. Keep up to eight experts active when their scopes are independent. Coordinate heavy test runs and grant the GPU exclusively; give each agent a coherent task and verify its findings.
+- Give every parallel writer its own worktree at an absolute path and require each writer to commit its changes. Use absolute checkout and target paths in every assignment and file operation. The orchestrator inspects and merges each commit, resolves cross-writer interactions, and verifies the integrated result. Sign off only after the final review is complete, its fixes are integrated, and every required gate passes.
+- Before moving integrated work to the primary checkout, pin a complete, recoverable snapshot of that checkout's tracked and untracked WIP. Start the transition only after the integration checkout and upstream mainline resolve to the same commit and every WIP path is accounted for.
+- When a request catalog exists, audit every cataloged user message and each separate ask against current evidence. Give each item one evidence-backed disposition. Track unresolved items exactly instead of using umbrella coverage. Reconcile the audited count to the full catalog before declaring completion.
+- Treat a red quality gate as design feedback. Never add an exemption, allowlist, suppression, or lower severity to make current code pass. If two strict rules expose a conflict, redesign the implementation so both contracts hold, then add red fixtures that prevent either rule from being bypassed later.
 - For system prompt changes, avoid prompt bloat. Prefer concise, targeted edits that are gated to actual modes/tools. Do not reference tools that are unavailable.
-- Use judge/eval/subagent results as signals, not truth; filter false positives and validate important claims manually.
+- Never select Sonnet, including through a fallback. Use the configured Astra/Fable routes for critical work and Muse contributor-free or GLM routes for scouts. Verify the resolved model when resuming after routing changes.

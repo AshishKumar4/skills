@@ -23,12 +23,14 @@ compatibility: opencode
 9. Tag temporary debug logs with a unique prefix so cleanup is easy.
 10. Trace the relevant code path and runtime lifecycle end-to-end.
 11. For regressions, compare against last known good behavior and recent commits/PRs.
-12. Identify the concrete failing transition, invariant, code path, state owner, external API behavior, or missing call.
-13. Self-challenge the conclusion as if asked “can you bet $1000 on this?” If the evidence is not strong enough, say what is missing.
-14. Propose the smallest correct fix. Avoid broad retries, guards, fallbacks, shims, migrations, or compatibility code unless evidence shows they fix the actual failure.
-15. Add a regression test before or with the fix when there is a correct seam. If no correct seam exists, say that architecture is preventing the bug from being locked down.
-16. Define verification: tests, local repro, logs, raw replay, staging/prod evidence, screenshots, or API checks.
-17. Cleanup before declaring done: remove tagged debug logs, throwaway harnesses, prototypes, and temporary instrumentation unless explicitly retained.
+12. For perception, tracking, CV, UI-visual, screenshot, image, video, sensor, or classifier failures, inspect representative raw artifacts directly. Compare true positives, false positives, false negatives, and “unknown/unscored” cases visually or numerically before trusting aggregate metrics.
+13. Audit metric denominators and data eligibility. Confirm whether “unknown”, “missing”, “dropped”, “filtered”, or “not scoreable” means real absence/failure or only missing labels/reference/telemetry.
+14. Identify the concrete failing transition, invariant, code path, state owner, external API behavior, or missing call.
+15. Self-challenge the conclusion as if asked “can you bet $1000 on this?” If the evidence is not strong enough, say what is missing.
+16. Propose the smallest correct fix. Avoid broad retries, guards, fallbacks, shims, migrations, or compatibility code unless evidence shows they fix the actual failure.
+17. Add a regression test before or with the fix when there is a correct seam. If no correct seam exists, say that architecture is preventing the bug from being locked down.
+18. Define verification: tests, local repro, logs, raw replay, staging/prod evidence, screenshots, or API checks.
+19. Cleanup before declaring done: remove tagged debug logs, throwaway harnesses, prototypes, and temporary instrumentation unless explicitly retained.
 
 ## Workspace/Sandbox Checklist
 
