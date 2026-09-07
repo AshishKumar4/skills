@@ -17,19 +17,26 @@ This directory holds the remediation that *is* durable — host configuration �
 
 A file edit in any of these buys time until the next upgrade or sync, so it is not a fix.
 
-## The one live defect, and its fix
+## The defects, and the fix
 
-`~/.codex/config.toml` disables skills with `[[skills.config]]` entries. The schema takes **either** a `path` **or** a `name` selector:
+`~/.codex/config.toml` disables skills with `[[skills.config]]` entries. The schema takes **either** a `path` **or** a `name` selector, and every rule below was confirmed against the installed `codex-cli 0.147.0` binary by driving `initialize` + `skills/list` over stdio in an isolated `CODEX_HOME` (no thread, model, or network request). `SkillMetadata` in that response reports each skill's `name`, `path`, `scope` and `enabled`, so a disable is directly observable.
 
-- a `path` selector is canonicalized and matches one absolute file (`core-skills/src/config_rules.rs:107-109`);
-- a `name` selector matches every loaded skill whose name equals it (`core-skills/src/config_rules.rs:86-98`);
-- an entry carrying both is ignored with a warning (`config_rules.rs:119-122`).
+- a `name` selector disables the matching skill — the mechanism this plan relies on;
+- the name matched is the `SKILL.md` frontmatter `name`, not the directory name;
+- a plugin skill needs its fully qualified `<plugin manifest name>:<frontmatter name>`; a bare name does not match it;
+- a user-scope skill with no plugin manifest above it *is* matched by its bare name;
+- an entry carrying both `path` and `name` is silently ignored, so the installer must emit exactly one selector;
+- a `path` selector is canonicalized, so it resolves through a symlink — and stops matching the moment that path no longer resolves.
 
-Plugin skills are namespaced `<plugin-name>:<skill-name>` (`core-skills/src/loader/namespace.rs:10-12`), so `google-drive:google-docs` names the skill regardless of which version directory it lives in.
+That last property is what makes the existing config fragile, in two ways.
 
-Five of the existing disables were pinned to `google-drive/0.1.11/...` while the installed payload is `0.1.16`. Those five selectors match nothing, so the skills the user disabled are loading — including the 1,001-character `google-docs` description. Migrating them to name selectors restores the intent and cannot drift again.
+**Version pinning.** Five disables were pinned to `google-drive/0.1.11/...` while the installed payload is `0.1.16`, so those five selectors match nothing. `plugin-management/0.1.0` matches today and breaks on its next upgrade. Name selectors carry no version and cannot drift again.
+
+**Symlink hops.** `~/.codex/skills/web-perf` is a symlink into `~/.agents/skills`, and its disable only works because the selector is canonicalized through that link. Once the installer removes the redundant `~/.codex/skills` links, the path stops resolving and `web-perf` silently re-enables — observed directly: dangling path leaves it `enabled: true`, while `name = "web-perf"` disables it. Migrating that entry to a name selector keeps the user's setting.
 
 Disabling a skill is not the same as disabling its plugin: `.app.json` apps and MCP servers stay registered, so the Google Drive connector and its tools keep working. What is withheld is the workflow guidance.
+
+Two entries point at payloads that are not installed at all: the `gmail/0.1.8` skill (gmail 0.1.10 ships no `skills/` directory) and the six `microsoft-foundry/**` paths (absent from this machine). The gmail entry is dropped as dead config; the foundry entries are kept verbatim by instruction, with the observation recorded in the plan.
 
 ## What is deliberately left alone
 

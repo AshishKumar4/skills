@@ -20,11 +20,41 @@
         "pathMatching": "codex-rs/core-skills/src/config_rules.rs:107-109 — a Path selector is canonicalized and matches one absolute file, so a version-bearing path stops matching after a plugin upgrade",
         "precedence": "codex-rs/core-skills/src/config_rules.rs:54-65 — later entries in the user layer override earlier ones for the same selector"
       },
+      "installedBinaryEvidence": {
+        "cli": "codex-cli 0.147.0",
+        "nativeBinary": "/home/mrwhite0racle/.nvm/versions/node/v22.21.1/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex",
+        "compiledLiterals": [
+          "ignoring skills.config entry with both path and name selectors",
+          "ignoring empty skills.config name override",
+          "ignoring skills.config entry without a path or name selector",
+          "struct SkillConfig with 3 elements",
+          "core-skills/src/config_rules.rs"
+        ],
+        "generatedSchema": "`codex app-server generate-json-schema --out <dir>` from this binary emits SkillsConfigWriteParams with properties enabled, `name` (\"Name-based selector.\") and `path` (\"Path-based selector.\"), plus the skills/list method",
+        "probeMethod": "isolated CODEX_HOME under /var/tmp, `codex app-server` over stdio, initialize + skills/list only (forceReload true). No thread, model, or network request was issued. SkillMetadata in the response carries name, path, scope and enabled.",
+        "probeResults": {
+          "A_no_config": "probeplug:probe-ns enabled=true, probe-plain enabled=true — namespacing is applied by the installed binary",
+          "B_namespaced_name_selector": "name=\"probeplug:probe-ns\" -> enabled=false — name selectors work on 0.147.0",
+          "C_both_selectors": "name + path in one entry -> enabled=true, entry ignored exactly as the source warns",
+          "D_path_selector": "path -> enabled=false (control)",
+          "E_bare_name_vs_namespaced_skill": "name=\"probe-ns\" against skill probeplug:probe-ns -> enabled=true; a namespaced skill requires the fully qualified selector",
+          "G_H_name_source": "with directory dir-name-x and frontmatter name frontmatter-name-y, name=\"probeplug2:frontmatter-name-y\" disables (G) and name=\"probeplug2:dir-name-x\" does not (H) — the selector matches the SKILL.md frontmatter name, not the directory name",
+          "L0_live_roots": "web-perf reports name=web-perf, scope=user, path=/home/mrwhite0racle/.agents/skills/web-perf/SKILL.md, enabled=true; humanizer reports humanizer:humanizer because ~/.agents/skills/humanizer contains .claude-plugin/plugin.json (name humanizer), so .claude-plugin manifests namespace skills too",
+          "M1_symlink_path": "path=~/.codex/skills/web-perf/SKILL.md -> enabled=false; the live entry works today only because the selector is canonicalized through the symlink",
+          "M2_dangling_path": "path=~/.codex/skills/web-perf-REMOVED/SKILL.md -> enabled=true; a path that no longer resolves silently stops disabling",
+          "M3_bare_name_user_scope": "name=\"web-perf\" -> enabled=false; bare names DO match user-scope skills with no plugin manifest above them",
+          "M4_canonical_path": "path=~/.agents/skills/web-perf/SKILL.md -> enabled=false (control)"
+        },
+        "namingRuleConfirmed": "selector name = <nearest plugin manifest name>:<SKILL.md frontmatter name>, or the bare frontmatter name when no manifest sits above the skill",
+        "plannedSelectorsChecked": "each of the 6 plugin selectors was recomputed from the payload on disk (.codex-plugin/plugin.json name + SKILL.md frontmatter name) and matches the planned string exactly",
+        "notReproducibleOffline": "the isolated probe did not load any plugin-cache skill even with the full cache copied in and features.apps = true, so cache presence alone does not activate a plugin; activation state for openai-curated-remote is not in ~/.codex (state_5.sqlite has no plugin table) and appears to be account-side. Whether the five google-drive skills load in live sessions is therefore not established offline; the dead selectors are established, and the migration is correct either way."
+      },
       "coverage": {
         "installedCacheSkills": 26,
         "auditedCacheSkills": 26,
         "note": "The Codex plugin cache holds exactly 26 skills — google-drive/0.1.16 (5), openai-templates/0.1.1 (20), plugin-management/0.1.0 (1) — and all 26 are in the audited set. The finances/0.1.0 and gmail/0.1.10 plugins ship no skills/ directory.",
-        "configEntriesAccountedFor": "18 of 18 [[skills.config]] entries in ~/.codex/config.toml are covered by an op: 6 migrated, 1 dropped, 11 kept."
+        "configEntriesAccountedFor": "18 of 18 [[skills.config]] entries in ~/.codex/config.toml are covered by an op: 7 migrated, 1 dropped, 10 kept.",
+        "liveConfigObservation": "~/.codex/config.toml sets [features] apps = false. Gating semantics were not verified here, so it is recorded as an observation, not a conclusion about connector availability."
       },
       "ops": [
         {
@@ -93,6 +123,18 @@
           "outOfAuditScope": true
         },
         {
+          "kind": "replace-entry",
+          "reason": "selector dies when the installer removes the redundant ~/.codex/skills link",
+          "removeSelector": { "path": "/home/mrwhite0racle/.codex/skills/web-perf/SKILL.md" },
+          "addEntry": { "name": "web-perf", "enabled": false },
+          "currentState": "effective today only through symlink resolution — ~/.codex/skills/web-perf is a symlink to ~/.agents/skills/web-perf, and the path selector is canonicalized before matching",
+          "effect": "keeps web-perf disabled after the link is removed and the skill is discovered from the native ~/.agents/skills root instead",
+          "userScopeNameSelector": "validated on the installed binary: a bare name matches a user-scope skill that has no plugin manifest above it (probe M3). web-perf reports name `web-perf`, scope `user`, path /home/mrwhite0racle/.agents/skills/web-perf/SKILL.md — its directory contains only SKILL.md, so no namespace prefix applies.",
+          "regressionProven": "probe M2 — with the link removed the old path selector no longer resolves and web-perf reports enabled: true, i.e. it silently re-enables",
+          "fallbackIfPathPreferred": "{ path = \"/home/mrwhite0racle/.agents/skills/web-perf/SKILL.md\" } also disables it (probe M4), but a name selector additionally survives any future relocation",
+          "capabilityImpact": "None beyond today's state; web-perf stays disabled in Codex exactly as the user set it."
+        },
+        {
           "kind": "keep",
           "reason": "selector is already version-independent",
           "selectors": [
@@ -100,7 +142,6 @@
             { "path": "/home/mrwhite0racle/.codex/skills/.system/plugin-creator/SKILL.md" },
             { "path": "/home/mrwhite0racle/.codex/skills/.system/skill-creator/SKILL.md" },
             { "path": "/home/mrwhite0racle/.codex/skills/.system/skill-installer/SKILL.md" },
-            { "path": "/home/mrwhite0racle/.codex/skills/web-perf/SKILL.md" },
             { "path": "/home/mrwhite0racle/.agents/skills/microsoft-foundry/SKILL.md" },
             { "path": "/home/mrwhite0racle/.agents/skills/microsoft-foundry/finetuning/SKILL.md" },
             { "path": "/home/mrwhite0racle/.agents/skills/microsoft-foundry/models/deploy-model/SKILL.md" },
@@ -108,8 +149,9 @@
             { "path": "/home/mrwhite0racle/.agents/skills/microsoft-foundry/models/deploy-model/customize/SKILL.md" },
             { "path": "/home/mrwhite0racle/.agents/skills/microsoft-foundry/models/deploy-model/preset/SKILL.md" }
           ],
-          "effect": "these paths carry no version segment, so the disable keeps matching; they stay disabled and are not migrated, copied, or re-enabled",
-          "note": "Bare-name selectors are deliberately NOT used for ~/.codex/skills/.system/*: a name selector such as `skill-creator` would also disable any same-named user skill. Path is the narrower selector here."
+          "effect": "these paths carry no version segment and no symlink hop, so the disable keeps matching; they stay disabled and are not migrated, copied, or re-enabled",
+          "note": "Bare-name selectors are deliberately NOT used here. ~/.codex/skills/.system/* are real directories that Codex rewrites at the same paths, and the .agents entries are already canonical; a bare name such as `skill-creator` would additionally disable any same-named user skill. Path is the narrower selector. web-perf is the one exception, migrated above, because its entry only resolved through a symlink the installer removes.",
+          "observationNotApplied": "The six ~/.agents/skills/microsoft-foundry/** paths do not exist — that skill set is not installed anywhere on this machine — so those entries are already dead config, the same class as the dropped gmail entry. They are kept verbatim per instruction. If microsoft-foundry is reinstalled at a different layout the disables will not resurrect; the durable form would be name selectors, which is left for the user to decide because the skill names cannot be read from an absent payload."
         },
         {
           "kind": "no-op",
@@ -133,8 +175,15 @@
       ],
       "verify": [
         "Re-parse ~/.codex/config.toml and assert no [[skills.config]] entry has a `path` containing `/plugins/cache/` plus a semver directory segment.",
-        "Assert every entry has exactly one of `path` or `name`.",
-        "Assert the six migrated names are present with enabled = false."
+        "Assert every entry has exactly one of `path` or `name`; an entry carrying both is ignored by Codex (proven, probe C).",
+        "Assert the seven migrated names are present with enabled = false: the five google-drive:*, plugin-management:plugin-management, and web-perf.",
+        "Assert no remaining `path` selector points at a symlink or a non-existent file — either case stops disabling silently (proven, probe M2).",
+        "After install, an optional read-only confirmation is `codex app-server` in an isolated CODEX_HOME with initialize + skills/list and the real config.toml copied in: every intended skill should report enabled: false."
+      ],
+      "installerGuardrails": [
+        "A name selector must be the fully qualified `<plugin manifest name>:<frontmatter name>` for plugin skills; a bare name does not match a namespaced skill (proven, probe E).",
+        "The name matched is the SKILL.md frontmatter `name`, not the directory name (proven, probes G and H). Recompute from the payload rather than from the path.",
+        "`.claude-plugin/plugin.json` also namespaces a skill, not only `.codex-plugin/plugin.json` (observed: ~/.agents/skills/humanizer reports humanizer:humanizer). Any repo skill directory that gains a plugin manifest changes its selector."
       ]
     },
     {
