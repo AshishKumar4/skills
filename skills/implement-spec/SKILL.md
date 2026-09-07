@@ -22,14 +22,12 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 3. Create a branch, and a draft PR. The PR should be marked as 'closing' the spec issue and tickets.
 
-4. Use **implementer subagents** to implement each ticket. Each implementer subagent should work in its own worktree, on its own branch.
+4. Work the **frontier** with **implementer subagents**, one ticket each, each in its own worktree on its own branch: concurrent implementers must never share a checkout. As each one lands, merge it to the PR branch and start the tickets its completion unblocked, so work is always in flight while tickets remain.
 
-5. Once an **implementer subagent** completes, merge its work to the PR branch with a **merger subagent**.
+5. When every ticket is merged, run /code-review on the PR branch and triage its findings through `/review-fix-loop` before touching anything: fix what holds up, and say why for whatever you reject.
 
-6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
+6. Mark the PR as ready for review, then remove the implementer worktrees.
 
-7. Once all tickets are complete, run /code-review on the PR branch. Fix all issues raised by the code review in a single **implementer subagent**.
+## One ticket, one session
 
-8. Mark the PR as ready for review.
-
-9. Clean up all **implementer subagent** worktrees.
+When the work is a single ticket you can hold in one context window, build it here instead of fanning out. Drive `/tdd` at the pre-agreed seams, typecheck and run the tests covering what you touched, run the full suite once before you finish, then `/code-review` and commit to the current branch.
