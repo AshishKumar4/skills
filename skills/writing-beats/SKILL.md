@@ -16,7 +16,7 @@ Then run a beat-by-beat journey, choose-your-own-adventure style:
 2. Write 2–3 candidate **starting beats**, drawn from the raw material. Each is a different entry point into the article. Each may only lean on grounded concepts; note what new concepts each one grounds. Show the user the beats before writing to the article file. The user picks one. Preview what beats that pick unlocks, as if the user is seeing a little way down the path.
 3. Once the user picks a starting beat, write **only that beat** to the article file. A beat may be one sentence or several paragraphs, whatever that beat naturally is. Stop there.
 4. Re-read the article file from disk. Then offer 2–3 candidate **next beats**: different directions the journey could pivot to from where the article now stands. Each must be reachable from the current grounded set; note what each one grounds.
-5. Loop steps 3–5 until the article reaches a natural end.
+5. Loop steps 3–4 until the article reaches a natural end.
 
 </what-to-do>
 
@@ -24,18 +24,15 @@ Then run a beat-by-beat journey, choose-your-own-adventure style:
 
 ## Grounding
 
-Every **concept** has to be **grounded** before a beat can lean on it: the audience either walked in knowing it or met it in an earlier beat. A beat that reaches for an ungrounded concept loses the reader; that is the one move the journey can't make. The unit is the concept, not the word for it: a beat can lean on an idea the reader lacks even with no jargon in sight. Where a concept has a name (a **term**), grounding it means landing the idea and the term together.
+Every **concept** must be **grounded** before anything leans on it: the reader either walked in knowing it or met it earlier in the piece. Leaning on an ungrounded concept loses the reader. The unit is the concept, not the word for it: a reader can be lost by an idea they lack even with no jargon in sight. Where a concept has a name (a **term**), grounding it means landing the idea and the term together.
 
-A concept gets grounded one of two ways:
+A concept is grounded one of two ways: as a **prerequisite**, which the reader brings and which is fixed before the first beat, or **introduced**, when a beat establishes it and it stays grounded for every later beat.
 
-- **Prerequisite**: grounded before the first beat. The audience brings it. Fixed at the start.
-- **Introduced**: a beat establishes it, and from then on it's grounded for every later beat.
+The lever is what you make a prerequisite versus what you ground inside the piece. Demand too much up front and you shut readers out; ground too much inside and the early beats drown in definitions. Settle it with the user when you establish prerequisites.
 
 So each beat does two jobs: it **requires** concepts that are already grounded, and it **grounds** new ones. Keep a running list of what's grounded so far, and update it each time a beat lands.
 
-This is what shapes the choose-your-own-adventure. A candidate beat is only reachable if everything it requires is already grounded; picking a beat that grounds concept X unlocks every beat that was waiting on X. When you offer next beats, they must all be reachable from the current grounded set, and say what each one grounds, so the user can see which paths it opens.
-
-The big lever is what you make a prerequisite versus what you ground inside the piece. Demand too much up front and you shut out readers who don't have it; ground too much inside and the early beats drown in definitions. Settle this with the user when you establish prerequisites, and revisit it whenever a tempting beat turns out to require a concept nothing has grounded yet: the fix is either a grounding beat before it, or promoting the concept to a prerequisite.
+This is what shapes the choose-your-own-adventure. A candidate beat is only reachable if everything it requires is already grounded; picking a beat that grounds concept X unlocks every beat that was waiting on X. When you offer next beats, they must all be reachable from the current grounded set, and say what each one grounds, so the user can see which paths it opens. When a tempting beat requires a concept nothing has grounded yet, the fix is either a grounding beat before it or promoting the concept to a prerequisite.
 
 ## What is a beat
 
