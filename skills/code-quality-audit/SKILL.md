@@ -14,37 +14,24 @@ compatibility: opencode
 - Clean, elegant, readable, well typed, maintainable, strictly DRY, non-hacky code.
 - Prefer source-of-truth schemas, generated/shared types, existing helpers, framework APIs, and shared code paths.
 - No unnecessary bloat, dead code, debug scaffolding, stale comments, redundant wrappers, duplicate state, drift-prone lists, or parallel systems.
-- Comments should be rare and explain non-obvious why/constraints. Remove comments that restate code or sound AI-generated.
+- Comments should be rare and explain non-obvious why/constraints. **Flag** comments that restate code or sound AI-generated; this skill reports, it does not rewrite.
 
-## Architecture Vocabulary
+## Vocabulary
 
-- **Module:** anything with an interface and implementation.
-- **Interface:** everything callers must know: types, invariants, error modes, ordering, config, and behavior.
-- **Implementation:** the code inside.
-- **Depth:** leverage at the interface. Deep modules hide meaningful complexity behind a smaller interface; shallow modules pass complexity through under new names.
-- **Seam:** where behavior can be altered without editing callers.
-- **Adapter:** concrete implementation satisfying an interface at a real seam.
-- **Locality:** change, bugs, and knowledge concentrated in one place.
-- **Leverage:** what callers get because a module hides complexity.
-
-## Deepening Dependency Categories
-
-- **In-process:** pure computation or in-memory state. Usually deepen by merging modules and testing through the new interface directly.
-- **Local-substitutable:** dependencies with local stand-ins, such as in-memory FS or local DB/test DB. Keep the external interface simple; use the stand-in inside tests.
-- **Remote but owned:** internal network/service boundaries. Define a port at the seam only when production and test adapters are both real.
-- **True external:** third-party APIs or SDKs. Inject a typed port/adapter and test with a mock adapter at the boundary.
+Call the Skill tool with "codebase-design" for the **module**, **interface**, **implementation**, **depth**, **seam**, **adapter**, **leverage** and **locality** definitions, and for the dependency categories (in-process, local-substitutable, remote-but-owned, true-external) that decide how a deepened module gets tested. Use those terms exactly in findings; don't drift into "component," "service," "API," or "boundary."
 
 ## Audit Workflow
 
 1. Inspect current patterns and source-of-truth types/schemas/configs before proposing changes.
-2. Find duplicate logic, duplicate state, redundant wrappers, re-export clutter, stale comments, unsafe casts, and dead paths.
+2. Find duplicate logic, duplicate state, redundant wrappers, re-export clutter, stale comments, unsafe casts, dead paths, and designs whose logic does not hold.
 3. Apply the deletion test: if deleting an abstraction and inlining call sites makes code clearer, the abstraction should not exist.
-4. Prefer locality until reuse is real. Centralize only when one policy prevents duplication/drift or creates high leverage.
-5. Use seams/adapters only at real boundaries: external APIs, SDKs, storage, network calls, UI/backend boundaries, trust boundaries.
-6. Treat the interface as the test surface. If tests must reach past the interface, the module is probably the wrong shape.
-7. Do not expose internal seams only because tests use them. Internal seams can stay private to the implementation.
-8. Do not propose interfaces yet. Present deepening candidates first: files, problem, solution, benefits in locality/leverage, and tests that improve.
-9. Classify findings by severity and risk.
+4. Run the test in reverse too: propose an abstraction when generalizing deletes more code than it adds and leaves the result easier to follow. Such an abstraction must be minimal and concrete, never speculative.
+5. When 3 and 4 disagree, locality wins until reuse is real: centralize only when one policy prevents duplication/drift or creates high leverage.
+6. Use seams/adapters only at real boundaries: external APIs, SDKs, storage, network calls, UI/backend boundaries, trust boundaries.
+7. Treat the interface as the test surface. If tests must reach past the interface, the module is probably the wrong shape.
+8. Internal seams can stay private to the implementation. Do not expose one only because tests use it.
+9. Present deepening candidates before interfaces: files, problem, solution, benefits in locality/leverage, and tests that improve. Interfaces come after the user picks a candidate.
+10. Classify findings by severity and risk.
 
 ## Output Format
 

@@ -51,16 +51,7 @@ If the subfolder has code, it also needs a `main.ts` (>1 line). But for stubs, a
 
 ## Lint rules summary
 
-The linter (`pnpm ai-hero-cli internal lint`) checks:
-
-- Each exercise has subfolders (`problem/`, `solution/`, `explainer/`)
-- At least one of `problem/`, `explainer/`, or `explainer.1/` exists
-- `readme.md` exists and is non-empty in the primary subfolder
-- No `.gitkeep` files
-- No `speaker-notes.md` files
-- No broken links in readmes
-- No `pnpm run exercise` commands in readmes
-- `main.ts` required per subfolder unless it's readme-only
+`pnpm ai-hero-cli internal lint` is the authoritative list, so run it for exact messages. It checks that each exercise has at least one of `problem/`, `explainer/`, or `explainer.1/`, that the primary subfolder holds a non-empty `readme.md` with no broken links and no `pnpm run exercise` commands, that a subfolder carrying code also has `main.ts`, and that no `.gitkeep` or `speaker-notes.md` files exist.
 
 ## Moving/renaming exercises
 
@@ -78,29 +69,4 @@ git mv exercises/01-retrieval/01.03-embeddings exercises/01-retrieval/01.04-embe
 
 ## Example: stubbing from a plan
 
-Given a plan like:
-
-```
-Section 05: Memory Skill Building
-- 05.01 Introduction to Memory
-- 05.02 Short-term Memory (explainer + problem + solution)
-- 05.03 Long-term Memory
-```
-
-Create:
-
-```bash
-mkdir -p exercises/05-memory-skill-building/05.01-introduction-to-memory/explainer
-mkdir -p exercises/05-memory-skill-building/05.02-short-term-memory/{explainer,problem,solution}
-mkdir -p exercises/05-memory-skill-building/05.03-long-term-memory/explainer
-```
-
-Then create readme stubs:
-
-```
-exercises/05-memory-skill-building/05.01-introduction-to-memory/explainer/readme.md -> "# Introduction to Memory"
-exercises/05-memory-skill-building/05.02-short-term-memory/explainer/readme.md -> "# Short-term Memory"
-exercises/05-memory-skill-building/05.02-short-term-memory/problem/readme.md -> "# Short-term Memory"
-exercises/05-memory-skill-building/05.02-short-term-memory/solution/readme.md -> "# Short-term Memory"
-exercises/05-memory-skill-building/05.03-long-term-memory/explainer/readme.md -> "# Long-term Memory"
-```
+`05.02 Short-term Memory (explainer + problem + solution)` under `Section 05: Memory Skill Building` becomes `exercises/05-memory-skill-building/05.02-short-term-memory/{explainer,problem,solution}/`, each folder seeded with a `readme.md` containing `# Short-term Memory`. An exercise whose plan line names no variants gets `explainer/` alone.

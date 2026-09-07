@@ -80,9 +80,9 @@ Add to the appropriate settings file:
 
 If the settings file already exists, merge the hook into the existing `hooks.PreToolUse` array. Don't overwrite other settings.
 
-### 4. Ask about customization
+### 4. Report the blocked list
 
-Ask if user wants to add or remove any patterns from the blocked list. Edit the copied script accordingly.
+Name the blocked patterns in your summary so the user can see what the hook now refuses. Edit the copied script only if they ask for a pattern added or removed.
 
 ### 5. Verify
 

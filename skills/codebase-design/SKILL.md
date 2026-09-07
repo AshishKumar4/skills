@@ -27,29 +27,11 @@ Use these terms exactly: don't substitute "component," "service," "API," or "bou
 
 **Locality**: what maintainers get from depth. Change, bugs, knowledge, and verification concentrate in one place rather than spreading across callers. Fix once, fixed everywhere.
 
+A **Module** has exactly one **Interface**, which lives at a **Seam**, satisfied there by an **Adapter**. **Depth** is measured against the interface and produces **Leverage** for callers and **Locality** for maintainers.
+
 ## Deep vs shallow
 
-**Deep module** = small interface + lots of implementation:
-
-```
-┌─────────────────────┐
-│   Small Interface   │  ← Few methods, simple params
-├─────────────────────┤
-│                     │
-│  Deep Implementation│  ← Complex logic hidden
-│                     │
-└─────────────────────┘
-```
-
-**Shallow module** = large interface + little implementation (avoid):
-
-```
-┌─────────────────────────────────┐
-│       Large Interface           │  ← Many methods, complex params
-├─────────────────────────────────┤
-│  Thin Implementation            │  ← Just passes through
-└─────────────────────────────────┘
-```
+Deep is a small interface over a large implementation: few methods, simple params, complex logic hidden. Shallow is the inverse, a large interface over a thin implementation that mostly passes through, and is what to avoid.
 
 When designing an interface, ask:
 
@@ -66,41 +48,11 @@ When designing an interface, ask:
 
 ## Designing for testability
 
-Good interfaces make testing natural:
+Three properties make an interface natural to test, and each is a design question to raise while the interface is still being shaped:
 
-1. **Accept dependencies, don't create them.**
-
-   ```typescript
-   // Testable
-   function processOrder(order, paymentGateway) {}
-
-   // Hard to test
-   function processOrder(order) {
-     const gateway = new StripeGateway();
-   }
-   ```
-
-2. **Return results, don't produce side effects.**
-
-   ```typescript
-   // Testable
-   function calculateDiscount(cart): Discount {}
-
-   // Hard to test
-   function applyDiscount(cart): void {
-     cart.total -= discount;
-   }
-   ```
-
-3. **Small surface area.** Fewer methods = fewer tests needed. Fewer params = simpler test setup.
-
-## Relationships
-
-- A **Module** has exactly one **Interface** (the surface it presents to callers and tests).
-- **Depth** is a property of a **Module**, measured against its **Interface**.
-- A **Seam** is where a **Module**'s **Interface** lives.
-- An **Adapter** sits at a **Seam** and satisfies the **Interface**.
-- **Depth** produces **Leverage** for callers and **Locality** for maintainers.
+1. **Accept dependencies, don't create them.** A module that constructs its own gateway forces every test to go through the real one.
+2. **Return results, don't mutate through side effects.** A returned value is assertable; a mutation has to be dug back out.
+3. **Small surface area.** Fewer methods means fewer tests; fewer params means simpler setup.
 
 ## Rejected framings
 
@@ -110,5 +62,5 @@ Good interfaces make testing natural:
 
 ## Going deeper
 
-- **Deepening a cluster given its dependencies**, see [DEEPENING.md](DEEPENING.md): dependency categories, seam discipline, and replace-don't-layer testing.
+- **Deepening a cluster given its dependencies**, see [DEEPENING.md](DEEPENING.md): the four dependency categories (in-process, local-substitutable, remote-but-owned, true-external), seam discipline, and replace-don't-layer testing.
 - **Exploring alternative interfaces**, see [DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md): spin up parallel sub-agents to design the interface several radically different ways, then compare on depth, locality, and seam placement.

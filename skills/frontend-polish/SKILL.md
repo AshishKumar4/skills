@@ -12,7 +12,6 @@ compatibility: opencode
 ## Standards
 
 - Preserve the existing visual language unless explicitly asked to redesign.
-- Build polished product experiences, not generic layouts.
 - Avoid interchangeable cards, weak spacing, naive color palettes, broken dark mode, and visually noisy UI.
 - Check desktop/mobile/responsive states for visible changes.
 - Verify visually with screenshots/browser/manual checks when feasible.
@@ -28,11 +27,8 @@ compatibility: opencode
 
 ## Workflow
 
-1. Inspect current UI/design system/screenshots.
-2. Identify visual, interaction, state, and code-path problems.
-3. Plan a targeted polish pass.
-4. Implement using existing product patterns and shared components.
-5. Verify real interactions, screenshots, theme behavior, loading/error/empty states, and responsiveness.
+1. Inspect the current UI, design system, and any screenshots provided, then separate what is a visual problem, an interaction/state problem, and a code-path problem.
+2. Implement with existing product patterns and shared components, then verify real interactions, screenshots, theme behavior, loading/error/empty states, and responsiveness.
 
 ## Never Do
 
