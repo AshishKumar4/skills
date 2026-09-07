@@ -13,7 +13,6 @@ description: Migrate test files from `as` type assertions to @total-typescript/s
 
 Problems with `as` in tests:
 
-- Trained not to use it
 - Must manually specify target type
 - Double-as (`as unknown as Type`) for intentionally wrong data
 
@@ -104,15 +103,7 @@ getUser(fromAny({ body: { id: 123 } }));
 
 ## Workflow
 
-1. **Gather requirements** - ask user:
-   - What test files have `as` assertions causing problems?
-   - Are they dealing with large objects where only some properties matter?
-   - Do they need to pass intentionally wrong data for error testing?
-
-2. **Install and migrate**:
-   - [ ] Install: `npm i @total-typescript/shoehorn`
-   - [ ] Find test files with `as` assertions: `grep -r " as [A-Z]" --include="*.test.ts" --include="*.spec.ts"`
-   - [ ] Replace `as Type` with `fromPartial()`
-   - [ ] Replace `as unknown as Type` with `fromAny()`
-   - [ ] Add imports from `@total-typescript/shoehorn`
-   - [ ] Run type check to verify
+1. Find the test files carrying `as` assertions: `grep -r " as [A-Z]" --include="*.test.ts" --include="*.spec.ts"`. The matches tell you which objects are large-but-mostly-irrelevant and which are intentionally wrong; you do not need to ask.
+2. Install: `npm i @total-typescript/shoehorn`.
+3. Replace `as Type` with `fromPartial()`, and `as unknown as Type` with `fromAny()`, adding the imports as you go.
+4. Run the type check. It is the verification: every replacement either type-checks or exposes a real shape mismatch worth reporting.

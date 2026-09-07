@@ -67,11 +67,8 @@ If you catch yourself reading code to build a theory before this command exists,
 
 ## Phase 2: Reproduce + minimise
 
-Run the loop. Watch it go red as the bug appears.
+Run the loop. Watch it go red as the bug appears. Phase 1's criterion already pinned the loop to the user's exact symptom; what's left is confirming it holds up:
 
-Confirm:
-
-- [ ] The loop produces the failure mode the **user** described, not a different failure that happens to be nearby. Wrong bug = wrong fix.
 - [ ] The failure is reproducible across multiple runs (or, for non-deterministic bugs, reproducible at a high enough rate to debug against).
 - [ ] You have captured the exact symptom (error message, wrong output, slow timing) so later phases can verify the fix actually addresses it.
 
