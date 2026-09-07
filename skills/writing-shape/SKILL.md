@@ -27,16 +27,13 @@ If the user did not say where to save the article, ask once and remember the pat
 
 ## Grounding
 
-Every **concept** has to be **grounded** before a block can lean on it: the reader either walked in knowing it or met it in an earlier block. A block that reaches for an ungrounded concept loses the reader. The unit is the concept, not the word for it: a block can lean on an idea the reader lacks even with no jargon in sight. Where a concept has a name (a **term**), grounding it means landing the idea and the term together.
+Every **concept** must be **grounded** before anything leans on it: the reader either walked in knowing it or met it earlier in the piece. Leaning on an ungrounded concept loses the reader. The unit is the concept, not the word for it: a reader can be lost by an idea they lack even with no jargon in sight. Where a concept has a name (a **term**), grounding it means landing the idea and the term together.
 
-A concept gets grounded one of two ways:
-
-- **Prerequisite**: grounded before the opening. The reader brings it. Fixed at the start.
-- **Introduced**: a block establishes it, and from then on it's grounded for the rest of the article.
-
-Keep a running list of what's grounded. When you ask "what does the reader need to hear next?", an ungrounded concept the next move needs is itself the answer: ground it first (here or in an earlier block) or you can't make the move. This is the gap-naming of [Pulling from the pile](#pulling-from-the-pile) one level up: there the pile is missing material; here the article is missing a foundation.
+A concept is grounded one of two ways: as a **prerequisite**, which the reader brings and which is fixed before the opening, or **introduced**, when a block establishes it and it stays grounded for the rest of the article.
 
 The lever is what you make a prerequisite versus what you ground inside the article. Demand too much up front and you shut readers out; ground too much inside and the opening drowns in definitions. Settle it with the user when you establish prerequisites.
+
+Keep a running list of what's grounded. When you ask "what does the reader need to hear next?", an ungrounded concept the next move needs is itself the answer: ground it first (here or in an earlier block) or you can't make the move. This is the gap-naming of [Pulling from the pile](#pulling-from-the-pile) one level up: there the pile is missing material; here the article is missing a foundation.
 
 ## Conversational feel
 
