@@ -1,6 +1,6 @@
 ---
 name: durable-objects
-description: Create and review Cloudflare Durable Objects. Use when building stateful coordination (chat rooms, multiplayer games, booking systems), implementing RPC methods, SQLite storage, alarms, WebSockets, or reviewing DO code for best practices. Covers Workers integration, wrangler config, and testing with Vitest. Biases towards retrieval from Cloudflare docs over pre-trained knowledge.
+description: Create and review Cloudflare Durable Objects. Use when building stateful coordination (chat rooms, multiplayer games, booking systems), implementing RPC methods, SQLite storage, alarms, or WebSockets, and when configuring DO bindings and migrations or testing DOs with Vitest.
 ---
 
 # Durable Objects
@@ -20,22 +20,11 @@ Your knowledge of Durable Objects APIs and configuration may be outdated. **Pref
 
 Fetch the relevant doc page when implementing features.
 
-## When to Use
-
-- Creating new Durable Object classes for stateful coordination
-- Implementing RPC methods, alarms, or WebSocket handlers
-- Reviewing existing DO code for best practices
-- Configuring wrangler.jsonc/toml for DO bindings and migrations
-- Writing tests with `@cloudflare/vitest-pool-workers`
-- Designing sharding strategies and parent-child relationships
-
 ## Reference Documentation
 
-- `./references/rules.md` - Core rules, storage, concurrency, RPC, alarms
-- `./references/testing.md` - Vitest setup, unit/integration tests, alarm testing
-- `./references/workers.md` - Workers handlers, types, wrangler config, observability
-
-Search: `blockConcurrencyWhile`, `idFromName`, `getByName`, `setAlarm`, `sql.exec`
+- `./references/rules.md` — core rules, storage, concurrency, RPC, alarms, sharding and parent-child design. Grep it for `blockConcurrencyWhile`, `idFromName`, `getByName`, `setAlarm`, `sql.exec`.
+- `./references/testing.md` — Vitest setup, unit/integration tests, alarm testing
+- `./references/workers.md` — Workers handlers, types, wrangler config, observability
 
 ## Core Principles
 
@@ -154,33 +143,3 @@ await this.ctx.storage.put("key", value);
 const val = await this.ctx.storage.get<Type>("key");
 ```
 
-## Alarms
-
-```typescript
-// Schedule (replaces existing)
-await this.ctx.storage.setAlarm(Date.now() + 60_000);
-
-// Handler
-async alarm(): Promise<void> {
-  // Process scheduled work
-  // Optionally reschedule: await this.ctx.storage.setAlarm(...)
-}
-
-// Cancel
-await this.ctx.storage.deleteAlarm();
-```
-
-## Testing Quick Start
-
-```typescript
-import { env } from "cloudflare:test";
-import { describe, it, expect } from "vitest";
-
-describe("MyDO", () => {
-  it("should work", async () => {
-    const stub = env.MY_DO.getByName("test");
-    const result = await stub.addItem("test");
-    expect(result).toBe(1);
-  });
-});
-```

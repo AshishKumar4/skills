@@ -77,11 +77,34 @@ Do you need to query structured data in R2?
 - Coordinator distributes work to workers across Cloudflare network
 - Workers run Apache DataFusion for parallel query execution
 - Parquet column pruning - reads only required columns
+- Arrow IPC format for inter-process communication
 - Ranged reads from R2 for efficiency
 
 **Aggregation Strategies:**
 - Scatter-gather - simple aggregations (SUM, COUNT, AVG)
 - Shuffling - ORDER BY/HAVING on aggregates via hash partitioning
+
+## Iceberg Metadata Structure
+
+What the pruning above actually reads, and what you see in the bucket:
+
+```
+bucket/
+  metadata/
+    snap-{id}.avro          # Snapshot (points to manifest list)
+    {uuid}-m0.avro          # Manifest file (lists data files + stats)
+    version-hint.text       # Current metadata version
+    v{n}.metadata.json      # Table metadata (schema, snapshots)
+  data/
+    00000-0-{uuid}.parquet  # Data files
+```
+
+**Metadata hierarchy**:
+1. Table metadata JSON - schema, partition spec, snapshot log
+2. Snapshot - points to manifest list
+3. Manifest list - partition stats for each manifest
+4. Manifest files - column stats for each data file
+5. Parquet files - row group stats in footer
 
 ## Quick Start
 

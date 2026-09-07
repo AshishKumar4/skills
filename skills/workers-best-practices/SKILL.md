@@ -1,6 +1,6 @@
 ---
 name: workers-best-practices
-description: Reviews and authors Cloudflare Workers code against production best practices. Load when writing new Workers, reviewing Worker code, configuring wrangler.jsonc, or checking for common Workers anti-patterns (streaming, floating promises, global state, secrets, bindings, observability). Biases towards retrieval from Cloudflare docs over pre-trained knowledge.
+description: Reviews and authors Cloudflare Workers code against production best practices. Load when writing new Workers, reviewing Worker code, configuring wrangler.jsonc, or checking for Workers anti-patterns.
 ---
 
 Your knowledge of Cloudflare Workers APIs, types, and configuration may be outdated. **Prefer retrieval over pre-training** for any Workers code task — writing or reviewing.
@@ -12,104 +12,70 @@ Fetch the **latest** versions before writing or reviewing Workers code. Do not r
 | Source | How to retrieve | Use for |
 |--------|----------------|---------|
 | Workers best practices | Fetch `https://developers.cloudflare.com/workers/best-practices/workers-best-practices/` | Canonical rules, patterns, anti-patterns |
-| Workers types | See `references/review.md` for retrieval steps | API signatures, handler types, binding types |
+| Workers types | `node_modules/@cloudflare/workers-types/index.d.ts`; `npx wrangler types` regenerates `Env` | API signatures, handler types, binding types |
 | Wrangler config schema | `node_modules/wrangler/config-schema.json` | Config fields, binding shapes, allowed values |
 | Cloudflare docs | Search tool or `https://developers.cloudflare.com/workers/` | API reference, compatibility dates/flags |
 
-## FIRST: Fetch Latest References
+## Retrieval
 
-Before reviewing or writing Workers code, retrieve the current best practices page and relevant type definitions. If the project's `node_modules` has an older version, **prefer the latest published version**.
+Look something up when you are about to assert that an API, config field, or binding shape is wrong, or when you cannot name it from the code in front of you. Guessing and then retrieving is the wrong order; retrieving before every trivial edit is the other failure.
 
-```bash
-# Fetch latest workers types
-mkdir -p /tmp/workers-types-latest && \
-  npm pack @cloudflare/workers-types --pack-destination /tmp/workers-types-latest && \
-  tar -xzf /tmp/workers-types-latest/cloudflare-workers-types-*.tgz -C /tmp/workers-types-latest
-# Types at /tmp/workers-types-latest/package/index.d.ts
-```
+Read the installed versions first — `node_modules/@cloudflare/workers-types/index.d.ts` and `node_modules/wrangler/config-schema.json` are what the project actually compiles against, and `npx wrangler types` regenerates `Env` from the local config. Reach for the published package only when the installed copy lacks the symbol under review or is absent; `references/review.md` carries those steps and the fallbacks.
 
 ## Reference Documentation
 
 - `references/rules.md` — all best practice rules with code examples and anti-patterns
 - `references/review.md` — type validation, config validation, binding access patterns, review process
 
-## Rules Quick Reference
+## Rules
+
+One entry per rule: what to do, and the anti-pattern it flags. `references/rules.md` has the correct pattern and a code example for each.
 
 ### Configuration
 
-| Rule | Summary |
-|------|---------|
-| Compatibility date | Set `compatibility_date` to today on new projects; update periodically on existing ones |
-| nodejs_compat | Enable the `nodejs_compat` flag — many libraries depend on Node.js built-ins |
-| wrangler types | Run `wrangler types` to generate `Env` — never hand-write binding interfaces |
-| Secrets | Use `wrangler secret put`, never hardcode secrets in config or source |
-| wrangler.jsonc | Use JSONC config for non-secret settings — newer features are JSON-only |
+- **Compatibility date** — set `compatibility_date` to today on new projects; update periodically on existing ones.
+- **nodejs_compat** — enable the flag; many libraries depend on Node.js built-ins.
+- **Generated types** — run `wrangler types` to generate `Env`. Flag a hand-written `Env` interface (drifts from the actual wrangler config bindings), `any` on `Env` or handler params (defeats type safety for every binding access), and `as unknown as T` double-casts (hide real type incompatibilities — fix the design).
+- **Secrets** — use `wrangler secret put`. Flag hardcoded secrets in config or source: credential leak via version control.
+- **wrangler.jsonc** — use JSONC config for non-secret settings; newer features are JSON-only.
 
-### Request & Response Handling
+### Request & response handling
 
-| Rule | Summary |
-|------|---------|
-| Streaming | Stream large/unknown payloads — never `await response.text()` on unbounded data |
-| waitUntil | Use `ctx.waitUntil()` for post-response work; do not destructure `ctx` |
+- **Streaming** — stream large or unknown payloads. Flag `await response.text()` on unbounded data: memory exhaustion against the 128 MB limit.
+- **waitUntil** — use `ctx.waitUntil()` for post-response work, and do not destructure `ctx`: `const { waitUntil } = ctx` loses the `this` binding and throws "Illegal invocation" at runtime.
 
 ### Architecture
 
-| Rule | Summary |
-|------|---------|
-| Bindings over REST | Use in-process bindings (KV, R2, D1, Queues) — not the Cloudflare REST API |
-| Queues & Workflows | Move async/background work off the critical path |
-| Service bindings | Use service bindings for Worker-to-Worker calls — not public HTTP |
-| Hyperdrive | Always use Hyperdrive for external PostgreSQL/MySQL connections |
+- **Bindings over REST** — use in-process bindings (KV, R2, D1, Queues). Flag the Cloudflare REST API called from inside a Worker: unnecessary network hop, auth overhead, added latency.
+- **Queues & Workflows** — move async/background work off the critical path.
+- **Service bindings** — use service bindings for Worker-to-Worker calls, not public HTTP.
+- **Hyperdrive** — always use Hyperdrive for external PostgreSQL/MySQL connections.
+- **Platform base classes** — `extends`, never `implements`, on `DurableObject`, `WorkerEntrypoint` and `Workflow`: `implements` is legacy and loses `this.ctx` / `this.env`. Inside those classes the binding is `this.env.X`, not `env.X`.
 
 ### Observability
 
-| Rule | Summary |
-|------|---------|
-| Logs & Traces | Enable `observability` in config with `head_sampling_rate`; use structured JSON logging |
+- **Logs & traces** — enable `observability` in config with `head_sampling_rate`; use structured JSON logging.
 
-### Code Patterns
+### Code patterns
 
-| Rule | Summary |
-|------|---------|
-| No global request state | Never store request-scoped data in module-level variables |
-| Floating promises | Every Promise must be `await`ed, `return`ed, `void`ed, or passed to `ctx.waitUntil()` |
+- **No global request state** — never store request-scoped data in module-level variables. Flag module-level mutable variables: cross-request data leaks, stale state, I/O errors.
+- **Floating promises** — every Promise must be `await`ed, `return`ed, `void`ed, or passed to `ctx.waitUntil()`. Flag a bare `fetch()` with none of those: dropped result, swallowed error.
 
 ### Security
 
-| Rule | Summary |
-|------|---------|
-| Web Crypto | Use `crypto.randomUUID()` / `crypto.getRandomValues()` — never `Math.random()` for security |
-| No passThroughOnException | Use explicit try/catch with structured error responses |
-
-## Anti-Patterns to Flag
-
-| Anti-pattern | Why it matters |
-|-------------|----------------|
-| `await response.text()` on unbounded data | Memory exhaustion — 128 MB limit |
-| Hardcoded secrets in source or config | Credential leak via version control |
-| `Math.random()` for tokens/IDs | Predictable, not cryptographically secure |
-| Bare `fetch()` without `await` or `waitUntil` | Floating promise — dropped result, swallowed error |
-| Module-level mutable variables for request state | Cross-request data leaks, stale state, I/O errors |
-| Cloudflare REST API from inside a Worker | Unnecessary network hop, auth overhead, added latency |
-| `ctx.passThroughOnException()` as error handling | Hides bugs, makes debugging impossible |
-| Hand-written `Env` interface | Drifts from actual wrangler config bindings |
-| Direct string comparison for secret values | Timing side-channel — use `crypto.subtle.timingSafeEqual` |
-| Destructuring `ctx` (`const { waitUntil } = ctx`) | Loses `this` binding — throws "Illegal invocation" at runtime |
-| `any` on `Env` or handler params | Defeats type safety for all binding access |
-| `as unknown as T` double-cast | Hides real type incompatibilities — fix the design |
-| `implements` on platform base classes (instead of `extends`) | Legacy — loses `this.ctx`, `this.env`. Applies to DurableObject, WorkerEntrypoint, Workflow |
-| `env.X` inside platform base class | Should be `this.env.X` in classes extending DurableObject, WorkerEntrypoint, etc. |
+- **Web Crypto** — use `crypto.randomUUID()` / `crypto.getRandomValues()`. Flag `Math.random()` for tokens or IDs: predictable, not cryptographically secure.
+- **Timing-safe comparison** — compare secret values with `crypto.subtle.timingSafeEqual`; direct string comparison is a timing side-channel.
+- **Explicit error handling** — use try/catch with structured error responses. Flag `ctx.passThroughOnException()` as error handling: it hides bugs and makes debugging impossible.
 
 ## Review Workflow
 
-1. **Retrieve** — fetch latest best practices page, workers types, and wrangler schema
-2. **Read full files** — not just diffs; context matters for binding access patterns
-3. **Check types** — binding access, handler signatures, no `any`, no unsafe casts (see `references/review.md`)
-4. **Check config** — compatibility_date, nodejs_compat, observability, secrets, binding-code consistency
-5. **Check patterns** — streaming, floating promises, global state, serialization boundaries
-6. **Check security** — crypto usage, secret handling, timing-safe comparisons, error handling
-7. **Validate with tools** — `npx tsc --noEmit`, lint for `no-floating-promises`
-8. **Reference rules** — see `references/rules.md` for each rule's correct pattern
+1. **Read full files** — not just diffs; context matters for binding access patterns
+2. **Check types** — binding access, handler signatures, no `any`, no unsafe casts (see `references/review.md`)
+3. **Check config** — compatibility_date, nodejs_compat, observability, secrets, binding-code consistency
+4. **Check patterns** — streaming, floating promises, global state, serialization boundaries
+5. **Check security** — crypto usage, secret handling, timing-safe comparisons, error handling
+6. **Validate with tools** — `npx tsc --noEmit`, lint for `no-floating-promises`
+7. **Reference rules** — see `references/rules.md` for each rule's correct pattern
 
 ## Scope
 
@@ -121,7 +87,7 @@ This skill covers Workers-specific best practices and code review. For related t
 
 ## Principles
 
-- **Be certain.** Retrieve before flagging. If unsure about an API, config field, or pattern, fetch the docs first.
+- **Be certain.** Look up the API, config field, or pattern before flagging it, rather than flagging on recall.
 - **Provide evidence.** Reference line numbers, tool output, or docs links.
 - **Focus on what developers will copy.** Workers code in examples and docs gets pasted into production.
 - **Correctness over completeness.** A concise example that works beats a comprehensive one with errors.
