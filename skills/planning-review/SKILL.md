@@ -1,6 +1,6 @@
 ---
 name: planning-review
-description: Planning and plan-review workflow for risky architecture changes, pure no-code planning, research mode, plan critiques, source-of-truth mapping, and approval boundaries.
+description: Plan-only and plan-review workflow: read-only planning for risky, architectural, or ambiguous changes, and critique of another agent's plan.
 compatibility: opencode
 ---
 
@@ -17,20 +17,11 @@ compatibility: opencode
 
 ## Plan Workflow
 
-1. Confirm current objective and constraints.
-2. Inspect enough current code/evidence to avoid guessing.
-3. Describe current behavior and source of truth.
-4. Identify root cause or uncertainty.
-5. State design principle/invariant.
-6. Compare options and reject overcooked/hacky alternatives.
-7. Propose the smallest correct design.
-8. List exact affected areas and what will not change.
-9. Include regression risks and verification plan.
-10. Define success criteria: what will prove the plan worked.
-11. Self-review the plan as if asked “can you bet $1000 on this?” Revise weak parts before presenting the final plan.
-12. For unclear product/domain decisions, ask one question at a time and provide your recommended answer.
-13. If the answer can be found by exploring code/docs, explore instead of asking.
-14. Stop for approval if implementation was not explicitly authorized.
+1. Inspect enough current code, logs, and diffs to state current behavior and its source of truth without guessing.
+2. Name the root cause or the uncertainty, then the invariant the design has to hold.
+3. Propose the smallest correct design: the alternatives you rejected and why, the exact affected areas, what will not change, regression risks, and what will prove it worked.
+4. For unclear product/domain decisions, walk the design tree one branch at a time: one question, with your recommended answer. If code or docs can answer it, explore instead of asking.
+5. Stop for approval if implementation was not explicitly authorized.
 
 ## Plan Review Workflow
 
@@ -51,4 +42,3 @@ compatibility: opencode
 - Do not produce a plan from assumptions.
 - Do not add compatibility layers, migrations, flags, fallbacks, state, or abstractions without concrete need.
 - Do not broaden scope beyond the requested slice.
-- Do not ask a pile of questions at once. Walk the design tree one branch at a time.

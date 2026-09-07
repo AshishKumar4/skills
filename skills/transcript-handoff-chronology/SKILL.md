@@ -43,17 +43,13 @@ Procedure:
 5. Use project memories as accelerators.
    - Read the project memory index and a small number of linked high-signal memory files to map major phases before deep-diving transcript excerpts.
 6. Produce the handoff state.
-   - Identify what the previous agent was trying to achieve, the latest validated state, the current branch/worktree, and the next plausible work item.
+   - Name what the previous agent was trying to achieve, the authoritative transcript, the active branch/worktree, the latest validated milestone, and the next plausible work item. Where one of those cannot be established, say which and why instead of guessing.
 7. Only then begin code changes or deeper repo inspection.
 
 Efficiency plan:
 1. Search for transcript paths and session ids first; do not open huge JSONL files blindly.
 2. Use memory indexes and existing summaries to narrow which transcript windows matter.
-3. Stop once you can name:
-   - the authoritative transcript,
-   - the active worktree/branch,
-   - the last validated milestone,
-   - and the likely next step.
+3. Stop reading transcripts once step 6 is answerable.
 4. Reopen raw transcript chunks only when chronology or stopping-point evidence is still ambiguous.
 5. Before trusting an old handoff, recheck main/origin, worktree state, relevant deployment health, and the closest realistic end-to-end behavior. Branch ancestry alone may be unreliable after rewritten history; compare tree/content and current behavior.
 
@@ -61,16 +57,6 @@ Pitfalls and fixes:
 1. Symptom: transcript is enormous and progress stalls.
    - Likely cause: trying to read it linearly.
    - Fix: extract timeline structure first, then sample only decisive windows.
-2. Symptom: edits happen in the wrong checkout.
-   - Likely cause: root repo and worktree both exist and are dirty.
-   - Fix: explicitly identify the active worktree/branch before touching code.
-3. Symptom: handoff summary is shallow and misses why prior choices were made.
+2. Symptom: handoff summary is shallow and misses why prior choices were made.
    - Likely cause: only current files were read.
    - Fix: combine transcript chronology with project memory files and commit/worktree evidence.
-
-Verification checklist:
-1. You can name the authoritative transcript path or explain why none was found.
-2. You can name the active worktree/branch or explain the ambiguity.
-3. You can summarize the project's recent evolution in chronological order.
-4. You can point to the last validated milestone and the likely next step.
-5. You have not started feature edits before finishing the context reconstruction.
