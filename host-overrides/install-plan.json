@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "title": "Durable host-owned skill configuration plan",
+  "scope": "The 44 host-owned SKILL.md files audited in the host-owned group. Vendor payloads are never edited; every op below writes only host-supported configuration.",
+  "invariants": [
+    "No file under ~/.codex/plugins/cache, ~/.codex/skills/.system, ~/.claude/plugins/cache, or ~/.config/Claude is modified.",
+    "No new skill is installed, so no skill name is shadowed.",
+    "A Codex [[skills.config]] entry carries exactly one selector. An entry with both `path` and `name` is ignored with a warning (core-skills/src/config_rules.rs:119-122).",
+    "Disabling a skill never disables its plugin, app, or connector: `.app.json` apps and MCP servers stay registered."
+  ],
+  "hosts": [
+    {
+      "id": "codex",
+      "configFile": "/home/mrwhite0racle/.codex/config.toml",
+      "mechanism": "[[skills.config]] with a name selector",
+      "mechanismEvidence": {
+        "schema": "codex-rs/config/src/skills_config.rs:12-22 — SkillConfig { path: Option<AbsolutePathBuf>, name: Option<String>, enabled: bool }, deny_unknown_fields",
+        "nameMatching": "codex-rs/core-skills/src/config_rules.rs:86-98 — a Name selector matches every loaded skill whose `skill.name` equals it, so it is independent of the plugin version directory",
+        "qualifiedNameFormat": "codex-rs/core-skills/src/loader/namespace.rs:10-12 — a skill beneath a plugin manifest is exposed as `<plugin-name>:<skill-name>`",
+        "pathMatching": "codex-rs/core-skills/src/config_rules.rs:107-109 — a Path selector is canonicalized and matches one absolute file, so a version-bearing path stops matching after a plugin upgrade",
+        "precedence": "codex-rs/core-skills/src/config_rules.rs:54-65 — later entries in the user layer override earlier ones for the same selector"
+      },
+      "coverage": {
+        "installedCacheSkills": 26,
+        "auditedCacheSkills": 26,
+        "note": "The Codex plugin cache holds exactly 26 skills — google-drive/0.1.16 (5), openai-templates/0.1.1 (20), plugin-management/0.1.0 (1) — and all 26 are in the audited set. The finances/0.1.0 and gmail/0.1.10 plugins ship no skills/ directory.",
+        "configEntriesAccountedFor": "18 of 18 [[skills.config]] entries in ~/.codex/config.toml are covered by an op: 6 migrated, 1 dropped, 11 kept."
+      },
+      "ops": [
+        {
+          "kind": "replace-entry",
+          "reason": "stale-version-pin",
+          "removeSelector": { "path": "/home/mrwhite0racle/.codex/plugins/cache/openai-curated-remote/google-drive/0.1.11/skills/google-docs/SKILL.md" },
+          "addEntry": { "name": "google-drive:google-docs", "enabled": false },
+          "currentState": "inert — installed payload is google-drive/0.1.16, so the 0.1.11 path matches nothing and the skill loads",
+          "effect": "restores the user's existing disable intent and survives every future google-drive version",
+          "capabilityImpact": "Google Docs workflow guidance stops loading. The Google Drive app/connector and its tools remain installed and usable; only the skill instructions are withheld."
+        },
+        {
+          "kind": "replace-entry",
+          "reason": "stale-version-pin",
+          "removeSelector": { "path": "/home/mrwhite0racle/.codex/plugins/cache/openai-curated-remote/google-drive/0.1.11/skills/google-sheets/SKILL.md" },
+          "addEntry": { "name": "google-drive:google-sheets", "enabled": false },
+          "currentState": "inert — 0.1.11 path does not exist; 0.1.16 skill loads",
+          "effect": "version-resilient disable",
+          "capabilityImpact": "Sheets workflow guidance withheld; connector and tools unaffected."
+        },
+        {
+          "kind": "replace-entry",
+          "reason": "stale-version-pin",
+          "removeSelector": { "path": "/home/mrwhite0racle/.codex/plugins/cache/openai-curated-remote/google-drive/0.1.11/skills/google-slides/SKILL.md" },
+          "addEntry": { "name": "google-drive:google-slides", "enabled": false },
+          "currentState": "inert — 0.1.11 path does not exist; 0.1.16 skill loads",
+          "effect": "version-resilient disable",
+          "capabilityImpact": "Slides workflow guidance withheld; connector and tools unaffected."
+        },
+        {
+          "kind": "replace-entry",
+          "reason": "stale-version-pin",
+          "removeSelector": { "path": "/home/mrwhite0racle/.codex/plugins/cache/openai-curated-remote/google-drive/0.1.11/skills/google-drive/SKILL.md" },
+          "addEntry": { "name": "google-drive:google-drive", "enabled": false },
+          "currentState": "inert — 0.1.11 path does not exist; 0.1.16 skill loads",
+          "effect": "version-resilient disable",
+          "capabilityImpact": "Drive router guidance withheld; connector and tools unaffected."
+        },
+        {
+          "kind": "replace-entry",
+          "reason": "stale-version-pin",
+          "removeSelector": { "path": "/home/mrwhite0racle/.codex/plugins/cache/openai-curated-remote/google-drive/0.1.11/skills/google-drive-comments/SKILL.md" },
+          "addEntry": { "name": "google-drive:google-drive-comments", "enabled": false },
+          "currentState": "inert — 0.1.11 path does not exist; 0.1.16 skill loads",
+          "effect": "version-resilient disable",
+          "capabilityImpact": "Comment-evidence guidance withheld; connector and tools unaffected."
+        },
+        {
+          "kind": "replace-entry",
+          "reason": "prevent-future-version-pin-drift",
+          "removeSelector": { "path": "/home/mrwhite0racle/.codex/plugins/cache/openai-curated-remote/plugin-management/0.1.0/skills/plugin-management/SKILL.md" },
+          "addEntry": { "name": "plugin-management:plugin-management", "enabled": false },
+          "currentState": "effective today — the pinned version equals the installed version",
+          "effect": "keeps the disable effective after the next plugin-management upgrade",
+          "capabilityImpact": "None beyond today's state; the skill is already disabled."
+        },
+        {
+          "kind": "drop-entry",
+          "reason": "dead config — the skill it names no longer exists upstream",
+          "needsCoordinatorConfirm": true,
+          "removeSelector": { "path": "/home/mrwhite0racle/.codex/plugins/cache/openai-curated-remote/gmail/0.1.8/skills/gmail/SKILL.md" },
+          "currentState": "inert and obsolete — the installed gmail plugin is 0.1.10, its manifest leaves `skills` unset, and it ships no skills/ directory at all, so there is no gmail skill to disable at any path",
+          "effect": "removes an entry that can never match again",
+          "alternative": "if the user wants the disable pre-registered in case upstream re-adds a gmail skill, replace it with { name = \"gmail:gmail\", enabled = false } instead of dropping it; a name selector is inert while no such skill loads",
+          "capabilityImpact": "None either way — no gmail skill is installed.",
+          "outOfAuditScope": true
+        },
+        {
+          "kind": "keep",
+          "reason": "selector is already version-independent",
+          "selectors": [
+            { "path": "/home/mrwhite0racle/.codex/skills/.system/openai-docs/SKILL.md" },
+            { "path": "/home/mrwhite0racle/.codex/skills/.system/plugin-creator/SKILL.md" },
+            { "path": "/home/mrwhite0racle/.codex/skills/.system/skill-creator/SKILL.md" },
+            { "path": "/home/mrwhite0racle/.codex/skills/.system/skill-installer/SKILL.md" },
+            { "path": "/home/mrwhite0racle/.codex/skills/web-perf/SKILL.md" },
+            { "path": "/home/mrwhite0racle/.agents/skills/microsoft-foundry/SKILL.md" },
+            { "path": "/home/mrwhite0racle/.agents/skills/microsoft-foundry/finetuning/SKILL.md" },
+            { "path": "/home/mrwhite0racle/.agents/skills/microsoft-foundry/models/deploy-model/SKILL.md" },
+            { "path": "/home/mrwhite0racle/.agents/skills/microsoft-foundry/models/deploy-model/capacity/SKILL.md" },
+            { "path": "/home/mrwhite0racle/.agents/skills/microsoft-foundry/models/deploy-model/customize/SKILL.md" },
+            { "path": "/home/mrwhite0racle/.agents/skills/microsoft-foundry/models/deploy-model/preset/SKILL.md" }
+          ],
+          "effect": "these paths carry no version segment, so the disable keeps matching; they stay disabled and are not migrated, copied, or re-enabled",
+          "note": "Bare-name selectors are deliberately NOT used for ~/.codex/skills/.system/*: a name selector such as `skill-creator` would also disable any same-named user skill. Path is the narrower selector here."
+        },
+        {
+          "kind": "no-op",
+          "reason": "already zero automatic context cost",
+          "selectorPattern": "openai-templates:artifact-template-*",
+          "count": 20,
+          "evidence": "every one of the 20 skills ships agents/openai.yaml with `policy.allow_implicit_invocation: false`; codex-rs/core-skills/src/model.rs:108-118 excludes such skills from allowed_skills_for_implicit_invocation, and ext/skills/src/host.rs:124-126 marks the entry hidden_from_prompt",
+          "effect": "no config change; templates keep `$artifact-template-<name>` explicit invocation, their assets/reference.pptx + artifact-template.json, and the required `connector_openai_default_templates` app",
+          "note": "Disabling them by name would delete a working capability for zero context saving. The audit's aggregate-description concern does not apply to Codex."
+        },
+        {
+          "kind": "no-op",
+          "reason": "no durable content mechanism; capability wanted",
+          "selectors": [
+            { "name": "imagegen" },
+            { "name": "review-agent" }
+          ],
+          "evidence": "codex-rs/skills/src/lib.rs:41-53 — when the embedded system-skills fingerprint does not match the on-disk marker, Codex removes ~/.codex/skills/.system entirely and rewrites it from the binary, so local edits are destroyed on upgrade",
+          "effect": "left enabled and unmodified; the disclosure findings for imagegen are recorded as accepted, not fixed"
+        }
+      ],
+      "verify": [
+        "Re-parse ~/.codex/config.toml and assert no [[skills.config]] entry has a `path` containing `/plugins/cache/` plus a semver directory segment.",
+        "Assert every entry has exactly one of `path` or `name`.",
+        "Assert the six migrated names are present with enabled = false."
+      ]
+    },
+    {
+      "id": "claude-code",
+      "configFile": "/home/mrwhite0racle/.claude/settings.json",
+      "mechanism": "settings.json enabledPlugins map",
+      "ops": [
+        {
+          "kind": "verify-only",
+          "selector": { "plugin": "codex@openai-codex" },
+          "currentState": "enabledPlugins[\"codex@openai-codex\"] = false — the plugin is installed at cache/openai-codex/codex/1.0.6 but disabled, so codex-cli-runtime, gpt-5-4-prompting, and codex-result-handling do not load",
+          "effect": "no change required; the three audited skills already carry no context cost",
+          "note": "This supersedes the audit's 'installed and live' reading, which was taken from installed_plugins.json alone."
+        }
+      ],
+      "verify": [
+        "Assert settings.json enabledPlugins[\"codex@openai-codex\"] is still false; if a future change re-enables the plugin, the three skills return as-is (they are lean and were all KEEP)."
+      ]
+    },
+    {
+      "id": "claude-desktop",
+      "configFile": "account-level (no local config key exists)",
+      "mechanism": "per-skill `enabled` flag in the server-synced skills manifest, toggled from the Claude skill settings UI",
+      "mechanismEvidence": {
+        "manifest": "~/.config/Claude/local-agent-mode-sessions/skills-plugin/<account-uuid>/<session-uuid>/manifest.json holds one record per skill with skillId, description, creatorType: \"anthropic\", updatedAt, and enabled: true",
+        "serverAuthority": "the manifest description differs from the on-disk SKILL.md frontmatter for xlsx (302 vs 965 chars), pdf (222 vs 450), docx (785 vs 850), pptx (688 vs 753) and schedule (207 vs 230), so the catalogue trigger surface is served, not read from the file",
+        "noLocalToggle": "~/.config/Claude/config.json contains only dxt allowlist, oauth, locale, theme and activation keys — no skill or plugin enable map",
+        "regeneration": "the payload lives under a per-session directory keyed by account and session uuid and carries `lastUpdated`, so local file edits are replaced on the next sync"
+      },
+      "ops": [
+        {
+          "kind": "manual",
+          "selectors": [
+            { "skillId": "skill-creator" },
+            { "skillId": "pdf" },
+            { "skillId": "xlsx" }
+          ],
+          "action": "If the user wants these three off, toggle them off in the Claude skills settings UI; the change propagates into manifest.json on next sync.",
+          "effect": "the only durable lever for this store",
+          "note": "Not applied by the installer: it is an account-level UI action, and all three carry real capability (skill-creator eval loop, pdf FORMS.md/REFERENCE.md, xlsx recalc.py). Recommended default is to leave them enabled and accept the findings."
+        },
+        {
+          "kind": "no-op",
+          "selectors": [
+            { "skillId": "docx" },
+            { "skillId": "pptx" },
+            { "skillId": "schedule" },
+            { "skillId": "setup-cowork" },
+            { "skillId": "consolidate-memory" }
+          ],
+          "effect": "audited as KEEP; leave enabled and unmodified"
+        }
+      ],
+      "publishing": {
+        "doNotPublish": true,
+        "note": "Anthropic-managed proprietary payload (pdf/SKILL.md declares `license: Proprietary. LICENSE.txt has complete terms`). No file from this store is copied into the repo; findings are recorded as quotes with line references only."
+      }
+    },
+    {
+      "id": "omp",
+      "configFile": "omp settings (skills.*)",
+      "mechanism": "skills.ignoredSkills name globs / includeSkills / disabledExtensions",
+      "ops": [
+        {
+          "kind": "no-op",
+          "reason": "the audited files are not discovered by this harness, so an ignore glob would be decorative",
+          "evidence": "provider discovery is one level under a registered `skills/` root and is non-recursive (omp://skills.md), so ~/.codex/skills/.system/<name>/SKILL.md is one level too deep, and ~/.codex/plugins/cache/**, ~/.claude/plugins/cache/**, ~/.codex/memories/skills/** are not registered roots; the live session prompt lists none of the 44 skills",
+          "effect": "no skills.ignoredSkills entry is added for any of the 44 files",
+          "note": "If a future omp release registers the Codex plugin cache as a skills root, the ready-made glob set would be [\"artifact-template-*\", \"google-docs\", \"google-sheets\", \"google-slides\", \"google-drive\", \"google-drive-comments\"]. Recorded here rather than applied, because ignoring a name that no provider yields is unverifiable configuration."
+        }
+      ]
+    }
+  ],
+  "prerequisites": [
+    {
+      "id": "codex-description-override",
+      "blocks": "durable local fix for the google-docs 1001-char description, the google-sheets read-everything fallback, and the imagegen/plugin-creator disclosure findings while keeping those skills enabled",
+      "missing": "Codex exposes no content-override surface: [[skills.config]] carries only path/name/enabled (config/src/skills_config.rs:14-22, deny_unknown_fields), and there is no description, patch, or overlay field.",
+      "exactPrerequisite": "either an upstream fix in the openai-curated-remote payload, or a Codex config field that overlays skill frontmatter/body per selector.",
+      "rejectedWorkarounds": [
+        "A local plugin fork carrying edited copies would duplicate the same skill names under a second plugin namespace and would have to re-declare `.app.json` apps such as connector_google_drive; that risks connector divergence and creates the shadow duplicate this work forbids.",
+        "A user-level skill at ~/.codex/skills/<name> would be a bare-name twin of a namespaced plugin skill — a same-purpose shadow with no precedence over the plugin entry."
+      ]
+    },
+    {
+      "id": "codex-system-skill-override",
+      "blocks": "durable local fix for imagegen (315 lines) and any future .system finding",
+      "missing": "~/.codex/skills/.system is regenerated from an embedded fingerprint (skills/src/lib.rs:41-53); a content edit survives only until the next Codex upgrade.",
+      "exactPrerequisite": "upstream change in the Codex binary's embedded system skills."
+    },
+    {
+      "id": "claude-desktop-local-toggle",
+      "blocks": "installer-applied disable of any Desktop skill",
+      "missing": "no local config key; the enable flag and the catalogue description are both server-synced into manifest.json.",
+      "exactPrerequisite": "an account-level toggle performed by the user in the Claude skills settings UI."
+    }
+  ]
+}
