@@ -11,6 +11,7 @@ This repository is the single source of truth for the global agent instructions 
 - `install-manifest.json` — which harness reads which global file and which skills.
 - `host-overrides/` — configuration for vendor-owned skills whose text cannot be edited locally (Codex plugin caches, system skills).
 - `archive/` — superseded source material kept for reference; never installed.
+- `docs/prompt-memory-webapp/` — local viewer for prompt and transcript analysis. Its `data.json` is gitignored on purpose, because it can hold raw prompt and transcript content: generate or copy it locally before previewing.
 
 ## Install
 
