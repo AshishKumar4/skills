@@ -29,7 +29,10 @@ const skillNames = fs
 
 /** @type {{kind: string, path: string, target?: string, previous?: string}[]} */
 const plan = [];
+/** Paths that must not exist but cannot be removed, inside a root a harness reads. */
 const problems = [];
+/** Paths left alone in a root no installed harness reads: nothing loads them. */
+const notes = [];
 
 function lstatOrNull(p) {
 	try {
@@ -73,11 +76,23 @@ function wantLink(linkPath, target) {
 	plan.push({ kind: st ? "replace" : "link", path: linkPath, target, previous: st ? describe(linkPath, st) : undefined });
 }
 
-function wantAbsent(p, reason) {
+/**
+ * Plan the removal of a path this installer created. Only a link it owns is
+ * removable: a real file or directory at that path belongs to the harness (a
+ * Codex `.system` tree is regenerated from its binary, so removing it would
+ * loop), and a link pointing elsewhere belongs to the user.
+ */
+function wantAbsent(p, reason, { loaded = true } = {}) {
 	const st = lstatOrNull(p);
 	if (!st) return;
-	if (st.isSymbolicLink() && !ownedLink(p)) {
-		problems.push(`${p}: foreign symlink, left in place (${reason})`);
+	if (!st.isSymbolicLink()) {
+		(loaded ? problems : notes).push(
+			`${p}: ${st.isDirectory() ? "directory" : "file"} not created by this installer, left in place (${reason})`,
+		);
+		return;
+	}
+	if (!ownedLink(p)) {
+		(loaded ? problems : notes).push(`${p}: foreign symlink, left in place (${reason})`);
 		return;
 	}
 	plan.push({ kind: "remove", path: p, previous: describe(p, st), reason });
@@ -145,11 +160,13 @@ const keepRoots = new Set(
 		.filter(([id]) => installed[id])
 		.flatMap(([, spec]) => (spec.skillRoots ?? []).map((root) => root.path)),
 );
-for (const rel of [...manifest.legacySkillRoots, ...manifest.redundantSkillRoots]) {
+for (const rel of new Set([...manifest.legacySkillRoots, ...manifest.redundantSkillRoots])) {
 	if (keepRoots.has(rel)) continue;
 	const rootPath = path.join(home, rel);
 	if (!fs.existsSync(rootPath)) continue;
-	for (const entry of fs.readdirSync(rootPath)) wantAbsent(path.join(rootPath, entry), `${rel} is not read by an installed harness`);
+	for (const entry of fs.readdirSync(rootPath)) {
+		wantAbsent(path.join(rootPath, entry), `${rel} is not read by an installed harness`, { loaded: false });
+	}
 	plan.push({ kind: "prune-empty", path: rootPath });
 }
 
@@ -172,6 +189,7 @@ function report() {
 		console.log(`  ${step.kind.padEnd(12)} ${step.path}${detail}${step.previous ? ` [was ${step.previous}]` : ""}`);
 	}
 	for (const problem of problems) console.log(`  WARN ${problem}`);
+	for (const note of notes) console.log(`  NOTE ${note}`);
 }
 
 function backup(p) {
@@ -206,7 +224,12 @@ function applyCodexConfig(step) {
 }
 
 function applyPlan() {
-	fs.mkdirSync(backupDir, { recursive: true });
+	const changing = plan.filter((step) => step.kind === "link" || step.kind === "replace" || step.kind === "remove");
+	if (changing.length === 0 && !plan.some((step) => step.kind === "codex-config")) {
+		console.log("already current; nothing to change");
+		return;
+	}
+	if (changing.length > 0) fs.mkdirSync(backupDir, { recursive: true });
 	const journal = [];
 	for (const step of plan) {
 		if (step.kind === "codex-config") {
@@ -233,6 +256,10 @@ function applyPlan() {
 			fs.symlinkSync(step.target, step.path);
 		}
 	}
+	if (!fs.existsSync(backupDir)) {
+		console.log("already current; only host configuration was consulted");
+		return;
+	}
 	fs.writeFileSync(path.join(backupDir, "journal.json"), JSON.stringify({ repoRoot, plan, journal }, null, 2));
 	console.log(`applied; replaced files moved under ${backupDir}`);
 }
@@ -241,10 +268,10 @@ report();
 if (verifyOnly) {
 	const pending = plan.filter((step) => step.kind !== "prune-empty" && step.kind !== "codex-config");
 	if (pending.length || problems.length) {
-		console.log(`verify: ${pending.length} pending step(s), ${problems.length} warning(s)`);
+		console.log(`verify: ${pending.length} pending step(s), ${problems.length} problem(s)`);
 		process.exit(1);
 	}
-	console.log("verify: OK");
+	console.log(`verify: OK${notes.length ? ` (${notes.length} host-owned path(s) left alone)` : ""}`);
 } else if (apply) {
 	applyPlan();
 } else {
