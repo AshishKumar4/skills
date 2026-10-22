@@ -2,8 +2,7 @@
 name: transcript-handoff-chronology
 description: Reconstruct a project's prior AI work from transcripts when the user says "take over from where it left" or asks for chronological transcript research before coding.
 argument-hint: [project-root-or-name]
-disable-model-invocation: false
-user-invocable: false
+disable-model-invocation: true
 allowed-tools:
   - Read
   - Grep

@@ -1,6 +1,7 @@
 ---
 name: prompt-evaluation
-description: Prompt and agent-behavior workflow: system prompts and skills, tool/mode gating, prompt bloat, raw request/response analysis, eval and judge output, and subagent behavior.
+description: "Prompt and agent-behavior workflow: system prompts and skills, tool/mode gating, prompt bloat, raw request/response analysis, eval and judge output, and subagent behavior."
+disable-model-invocation: true
 compatibility: opencode
 ---
 

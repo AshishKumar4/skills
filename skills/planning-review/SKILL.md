@@ -1,6 +1,7 @@
 ---
 name: planning-review
-description: Plan-only and plan-review workflow: read-only planning for risky, architectural, or ambiguous changes, and critique of another agent's plan.
+description: "Plan-only and plan-review workflow: read-only planning for risky, architectural, or ambiguous changes, and critique of another agent's plan."
+disable-model-invocation: true
 compatibility: opencode
 ---
 

@@ -2,6 +2,7 @@
 name: review-fix-loop
 description: PR/MR review and CI workflow for AI reviewer triage, agree/disagree/clarify classification, CI failures, branch/worktree hygiene, and verified review-fix loops.
 compatibility: opencode
+disable-model-invocation: true
 ---
 
 ## Use When

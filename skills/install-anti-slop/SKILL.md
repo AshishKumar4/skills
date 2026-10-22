@@ -1,6 +1,7 @@
 ---
 name: install-anti-slop
 description: Install and configure the anti-slop Oxlint plugin in a local TypeScript or JavaScript repository. Use when adding anti-slop lint rules to a repo, or migrating an existing local anti-slop setup.
+disable-model-invocation: true
 ---
 
 # Install anti-slop

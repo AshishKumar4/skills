@@ -2,6 +2,7 @@
 name: frontend-polish
 description: Product-grade frontend and UX workflow for polished UI, screenshots, thumbnails, document viewers/editors, responsive behavior, visual hierarchy, and existing design-system alignment.
 compatibility: opencode
+disable-model-invocation: true
 ---
 
 ## Use When

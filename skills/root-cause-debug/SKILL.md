@@ -1,6 +1,7 @@
 ---
 name: root-cause-debug
 description: Evidence-first root-cause debugging for bugs, regressions, production issues, workspace/sandbox failures, logs, transcripts, and raw request/response investigations.
+disable-model-invocation: true
 compatibility: opencode
 ---
 
