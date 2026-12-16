@@ -16,7 +16,7 @@ This repository is the single source of truth for the global agent instructions 
 
 ## Related repository
 
-- [AshishKumar4/my-agentic-setup](https://github.com/AshishKumar4/my-agentic-setup) ([`work-setup/`](https://github.com/AshishKumar4/my-agentic-setup/tree/main/work-setup)): full archive and knowledge base of my work OMP setup, sanitized configs (`config.yml`, `models.yml`), custom skills, prompting playbook, multi-agent worktree workflow, and session telemetry.
+- [AshishKumar4/my-agentic-setup](https://github.com/AshishKumar4/my-agentic-setup) ([`work-setup/`](https://github.com/AshishKumar4/my-agentic-setup/tree/main/work-setup), [START-HERE.md](https://github.com/AshishKumar4/my-agentic-setup/blob/main/work-setup/START-HERE.md)): full handbook and archive of my work OMP setup, sanitized configs (`config.yml`, `models.yml`), 7 operational templates, public skills, playbooks (build, prompting, evals, debugging, UI craft, multi-agent worktrees, mining skills/rubrics), and 4-month session telemetry.
 
 ## Install
 
