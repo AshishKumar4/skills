@@ -1,0 +1,160 @@
+# Sanitized snapshot of personal ~/.omp/agent/config.yml (2026-12-16)
+# Replace placeholder account IDs with your own via `omp auth`.
+
+auth:
+  accountPolicies:
+    - provider: anthropic
+      account:
+        accountId: "<anthropic-primary-account-id>"
+      priority: 100
+    - provider: anthropic
+      account:
+        accountId: "<anthropic-secondary-account-id>"
+        orgId: "<anthropic-secondary-org-id>"
+      reservePct: 0
+    - provider: openai-codex
+      account:
+        accountId: "<codex-primary-account-id>"
+      priority: 200
+      reservePct: 0
+    - provider: openai-codex
+      account:
+        accountId: "<codex-secondary-account-id>"
+      priority: 100
+
+providers:
+  cacheRetention: long
+  cacheWarming: "off"
+  maxInFlightRequests:
+    cloudflare-ai-gateway: 10
+  openai-codex:
+    codeMode: auto
+  anthropic:
+    slowMode: auto
+
+modelRoles:
+  default: openai-codex/gpt-6.3-astra:max
+  NEON: antigravity-cli/gemini-4-neon:xhigh
+  ASTRA: openai-codex/gpt-6.3-astra:high
+  slow: anthropic/claude-opus-5-5:xhigh
+  REVIEWER: openai-codex/gpt-6.2-sol:xhigh
+  DEBUGGER: openai-codex/gpt-6.2-sol:xhigh
+  advisor: openai-codex/gpt-6.3-astra:high
+  plan: openai-codex/gpt-6.2-astra:xhigh
+  FABLE: anthropic/claude-fable-5-2
+  task: anthropic/claude-sonnet-5-5:xhigh
+  smol: openai-codex/gpt-6.1-terra:xhigh
+  commit: devin/swe-2:max
+  tiny: devin/swe-2:max
+
+disabledProviders:
+  - openrouter
+
+symbolPreset: unicode
+theme:
+  dark: titanium
+setupVersion: 2
+dev:
+  autoqaConsent: granted
+composer:
+  shape: box
+
+retry:
+  fallbackChains:
+    designer:
+      - anthropic/claude-opus-5
+      - openai-codex/gpt-5.6-sol
+    commit:
+      - openai-codex/gpt-5.6-luna
+    tiny:
+      - openai-codex/gpt-5.6-luna
+    RESEARCHER:
+      - opencode-zen/muse-spark-1.3-contributor-free
+    slow:
+      - openai-codex/gpt-6.1-sol
+    task:
+      - muse-code/muse-wonder-full-1.0-contributor
+    smol:
+      - muse-code/muse-wonder-1.0-contributor
+  maxRetries: 10
+  fallbackRevertPolicy: cooldown-expiry
+  usageAwareFallback: false
+  usageReservePct: 0
+  modelFallback: false
+  waitForUsageReset: true
+
+browser:
+  headless: false
+  relay: true
+  enabled: false
+
+tools:
+  xdevDocs: catalog
+  disabled:
+    - glob
+    - grep
+    - manage_skill
+
+find:
+  enabled: "off"
+
+cycleOrder: []
+
+memory:
+  backend: mnemopi
+
+mnemopi:
+  polyphonicRecall: true
+  enhancedRecall: true
+  proactiveLinking: true
+
+autolearn:
+  enabled: true
+  autoContinue: true
+
+extendedContext: true
+defaultThinkingLevel: auto
+hideThinkingBlock: false
+
+codexResets:
+  autoRedeem5h: "no"
+  autoRedeemWeekly: "no"
+
+claudeResets:
+  autoRedeem5h: "no"
+  autoRedeemWeekly: "no"
+
+fusion:
+  enabled: false
+  sidekickThinking: max
+
+compaction:
+  methodOrder:
+    - remote
+    - shake
+    - snapcompact
+    - soft
+  thresholdPercent: 80
+  handoffSaveToDisk: false
+  enabled: true
+  experimentalContextManagement: true
+
+harness:
+  mode: auto
+
+task:
+  agentModelOverrides: {}
+  softRequestBudgetNotice: false
+  softRequestBudget: 0
+  perCallModel: "on"
+  disabledAgents:
+    - expert-carbon
+    - train-reviewer
+
+skillful: false
+modelRoleStorage: global
+
+tui:
+  screen: fullscreen
+statusLine:
+  contextLine: annotated
