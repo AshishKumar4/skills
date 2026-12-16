@@ -1,5 +1,5 @@
 ---
-name: semantic-duplicate-sweep
+name: dedup-audit
 description: "Find semantic duplicates that text-similarity linters miss (one fact computed or declared by two different code paths) across a large codebase using two-pass reviewer sweeps."
 ---
 

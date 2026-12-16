@@ -1,5 +1,5 @@
 ---
-name: read-owner-messages-raw
+name: raw-messages
 description: "Extract the user's own verbatim messages for a date range from an OMP session transcript to re-ground after compaction or before a status report."
 ---
 
@@ -62,7 +62,7 @@ Change the date prefix for each day you need.
 
 ## After extraction
 
-- For multi-day or multi-week audits, use `skill://session-history-audit` (it also restores shaken regions and caps reviewers at 4 to 5).
+- For multi-day or multi-week audits, use `skill://session-audit` (it also restores shaken regions and caps reviewers at 4 to 5).
 - Read every extracted message, not only the last few. Count them and report the count.
 - Split messages into separate asks and assign each a status from live records (git, queue, ledger), never from memory.
 - State plainly which messages were known only through a compaction summary before this read.

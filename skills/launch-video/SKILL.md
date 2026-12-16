@@ -1,5 +1,5 @@
 ---
-name: product-launch-video
+name: launch-video
 description: "Produce a crisp 30-45 second product launch video for social feeds from real browser footage using Chrome CDP screencast capture and Remotion."
 ---
 

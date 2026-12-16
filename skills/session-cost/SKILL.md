@@ -1,5 +1,5 @@
 ---
-name: omp-session-cost-analysis
+name: session-cost
 description: "Measure an OMP session's spend, prompt-cache hit rate, full context rewrites, and wait overhead across builds or model switches from transcripts and logs."
 ---
 

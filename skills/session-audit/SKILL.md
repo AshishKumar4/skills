@@ -1,5 +1,5 @@
 ---
-name: session-history-audit
+name: session-audit
 description: "Audit days or weeks of a long-running OMP session: extract raw user messages, restore shaken regions, reconcile every ask against live records, and append findings to one audit log."
 ---
 
