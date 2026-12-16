@@ -12,6 +12,11 @@ This repository is the single source of truth for the global agent instructions 
 - `host-overrides/` — configuration for vendor-owned skills whose text cannot be edited locally (Codex plugin caches, system skills).
 - `archive/` — superseded source material kept for reference; never installed.
 - `docs/prompt-memory-webapp/` — local viewer for prompt and transcript analysis. Its `data.json` is gitignored on purpose, because it can hold raw prompt and transcript content: generate or copy it locally before previewing.
+- `work/` — sanitized work-machine global rules (`work/AGENTS.md`) and custom OMP dev-lane definition (`work/agents/expert.md`), kept separate from the root `AGENTS.md`. See [work/README.md](work/README.md).
+
+## Related repository
+
+- [AshishKumar4/my-agentic-setup](https://github.com/AshishKumar4/my-agentic-setup) ([`work-setup/`](https://github.com/AshishKumar4/my-agentic-setup/tree/main/work-setup)): full archive and knowledge base of my work OMP setup, sanitized configs (`config.yml`, `models.yml`), custom skills, prompting playbook, multi-agent worktree workflow, and session telemetry.
 
 ## Install
 
