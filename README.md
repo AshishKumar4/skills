@@ -19,7 +19,7 @@ Want the full setup handbook, sanitized OMP configs, multi-agent playbooks, mode
 ## Related repositories
 
 - [AshishKumar4/my-agentic-setup](https://github.com/AshishKumar4/my-agentic-setup): full operator handbook and archive for both machines:
-  - **Personal workstation setup (root):** [START-HERE.md](https://github.com/AshishKumar4/my-agentic-setup/blob/main/START-HERE.md), sanitized OMP configs, agents (`expert`, `reviewer`, `debugger`, `watchdog`), hook/extension, 7 operational templates, 7 playbooks (multi-agent orchestration, land queue/CI, LLM benchmarks and routing, prompting, meta-audits, engineering philosophy, 62-day telemetry).
+  - **Personal workstation setup (root):** [START-HERE.md](https://github.com/AshishKumar4/my-agentic-setup/blob/main/START-HERE.md), sanitized OMP configs, agents (`expert`, `reviewer`, `debugger`, `watchdog`), hook/extension, 7 operational templates, and 8 playbooks (multi-agent orchestration, land queue/CI, full-stack UI and delivery, LLM benchmarks and routing, prompting, meta-audits, engineering philosophy, workstation telemetry).
   - **Work-machine setup ([`work-setup/`](https://github.com/AshishKumar4/my-agentic-setup/tree/main/work-setup)):** [work-setup/START-HERE.md](https://github.com/AshishKumar4/my-agentic-setup/blob/main/work-setup/START-HERE.md), sanitized configs, 7 templates, archived public skills, 9 playbooks, and 4-month work telemetry.
 - [AshishKumar4/oh-my-tau](https://github.com/AshishKumar4/oh-my-tau): my OMP fork with native Antigravity CLI state synchronization, Codex CLI wire parity, multi-account credential pools with per-family holds, prefix-bound compaction safety, live mid-turn advisor steering, and giant-session performance fixes.
 
